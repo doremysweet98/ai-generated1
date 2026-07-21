@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="fogSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8d8e4"/>
+      <stop offset="40%" stop-color="#e8eef3"/>
+      <stop offset="70%" stop-color="#f0e6d3"/>
+      <stop offset="100%" stop-color="#d4c5a9"/>
+    </linearGradient>
+    <linearGradient id="sunlight" x1="0.5" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd700" stop-opacity="0"/>
+      <stop offset="40%" stop-color="#ffd700" stop-opacity="0.15"/>
+      <stop offset="60%" stop-color="#ffa500" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffa500" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d1810"/>
+      <stop offset="100%" stop-color="#1a0e08"/>
+    </linearGradient>
+    <filter id="fogFilter">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+    <filter id="lightFilter">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="500" fill="url(#fogSky)"/>
+
+  <!-- Sunlight rays -->
+  <g filter="url(#lightFilter)">
+    <polygon points="400,0 200,500 600,500" fill="#ffd700" opacity="0.08"/>
+    <polygon points="450,0 350,500 700,500" fill="#ffa500" opacity="0.05"/>
+  </g>
+
+  <!-- Fog layers -->
+  <g filter="url(#fogFilter)">
+    <ellipse cx="200" cy="350" rx="300" ry="60" fill="#e8eef3" opacity="0.7"/>
+    <ellipse cx="550" cy="300" rx="250" ry="50" fill="#f0e6d3" opacity="0.5"/>
+    <ellipse cx="400" cy="420" rx="400" ry="70" fill="#e0d5c0" opacity="0.6"/>
+    <ellipse cx="100" cy="250" rx="200" ry="40" fill="#f5f0e8" opacity="0.4"/>
+  </g>
+
+  <!-- Background trees (darker, more blurred) -->
+  <g filter="url(#softGlow)" opacity="0.3">
+    <path d="M100,250 L100,180 L90,200 L100,160 L95,190 L105,150 L100,180" fill="#3a5a3a"/>
+    <path d="M250,280 L250,200 L240,230 L250,180 L245,220 L255,170 L250,200" fill="#3a5a3a"/>
+    <path d="M600,260 L600,190 L590,220 L600,170 L595,210 L605,160 L600,190" fill="#3a5a3a"/>
+    <path d="M720,280 L720,210 L710,240 L720,190 L715,230 L725,180 L720,210" fill="#3a5a3a"/>
+  </g>
+
+  <!-- Tree 1 (left, large) -->
+  <g>
+    <rect x="145" y="200" width="12" height="250" fill="url(#trunk)" rx="3"/>
+    <g fill="#2d4a2d">
+      <ellipse cx="150" cy="200" rx="55" ry="40"/>
+      <ellipse cx="130" cy="230" rx="35" ry="25"/>
+      <ellipse cx="170" cy="220" rx="30" ry="22"/>
+      <ellipse cx="150" cy="170" rx="40" ry="30"/>
+    </g>
+    <g fill="#3a5a3a">
+      <ellipse cx="140" cy="190" rx="25" ry="18"/>
+      <ellipse cx="160" cy="180" rx="20" ry="15"/>
+    </g>
+  </g>
+
+  <!-- Tree 2 (center-left, large) -->
+  <g>
+    <rect x="295" y="180" width="14" height="270" fill="url(#trunk)" rx="3"/>
+    <g fill="#2d4a2d">
+      <ellipse cx="302" cy="180" rx="60" ry="45"/>
+      <ellipse cx="280" cy="210" rx="38" ry="28"/>
+      <ellipse cx="325" cy="200" rx="35" ry="25"/>
+      <ellipse cx="302" cy="145" rx="45" ry="32"/>
+    </g>
+    <g fill="#3a5a3a">
+      <ellipse cx="290" cy="170" rx="28" ry="20"/>
+      <ellipse cx="315" cy="160" rx="22" ry="16"/>
+    </g>
+  </g>
+
+  <!-- Tree 3 (center-right, main subject) -->
+  <g>
+    <rect x="445" y="170" width="16" height="280" fill="url(#trunk)" rx="4"/>
+    <g fill="#2d4a2d">
+      <ellipse cx="453" cy="170" rx="65" ry="50"/>
+      <ellipse cx="425" cy="200" rx="40" ry="30"/>
+      <ellipse cx="480" cy="190" rx="38" ry="28"/>
+      <ellipse cx="453" cy="140" rx="50" ry="35"/>
+      <ellipse cx="453" cy="110" rx="35" ry="25"/>
+    </g>
+    <g fill="#3a5a3a">
+      <ellipse cx="440" cy="160" rx="30" ry="22"/>
+      <ellipse cx="468" cy="150" rx="25" ry="18"/>
+      <ellipse cx="453" cy="120" rx="20" ry="15"/>
+    </g>
+    <!-- Light on tree top -->
+    <ellipse cx="453" cy="120" rx="15" ry="12" fill="#ffd700" opacity="0.08" filter="url(#lightFilter)"/>
+  </g>
+
+  <!-- Tree 4 (right) -->
+  <g>
+    <rect x="600" y="220" width="11" height="230" fill="url(#trunk)" rx="3"/>
+    <g fill="#2d4a2d">
+      <ellipse cx="605" cy="220" rx="45" ry="35"/>
+      <ellipse cx="590" cy="245" rx="30" ry="22"/>
+      <ellipse cx="620" cy="235" rx="28" ry="20"/>
+    </g>
+  </g>
+
+  <!-- Foreground fog -->
+  <g filter="url(#fogFilter)">
+    <ellipse cx="400" cy="460" rx="500" ry="60" fill="#f0e8d8" opacity="0.7"/>
+  </g>
+
+  <!-- Forest floor -->
+  <rect x="0" y="430" width="800" height="70" fill="#3a2a1a" opacity="0.4"/>
+  <rect x="0" y="450" width="800" height="50" fill="#2a1a0a" opacity="0.3"/>
+
+  <!-- Ground fog -->
+  <g filter="url(#fogFilter)">
+    <ellipse cx="300" cy="440" rx="200" ry="30" fill="#e8eef3" opacity="0.6"/>
+    <ellipse cx="550" cy="450" rx="180" ry="25" fill="#e8eef3" opacity="0.5"/>
+  </g>
+
+  <!-- Light rays through trees -->
+  <g filter="url(#lightFilter)" opacity="0.12">
+    <polygon points="450,0 380,500 420,500" fill="#ffd700"/>
+    <polygon points="460,0 440,500 480,500" fill="#ffa500"/>
+    <polygon points="430,0 350,500 390,500" fill="#ffd700" opacity="0.5"/>
+  </g>
+</svg>

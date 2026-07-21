@@ -1,0 +1,215 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const posts = await getCollection('blog');
+posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function slug(post: (typeof posts)[number]) {
+  return post.id.replace(/\.md$/, '');
+}
+---
+
+<Layout title="NOTES">
+  <section class="hero">
+    <h1 class="hero-title">NOTES</h1>
+    <p class="hero-subtitle">记录技术思考、读书笔记与生活感悟</p>
+    <span class="hero-count text-caption-mono">{posts.length} POSTS</span>
+  </section>
+
+  <hr class="section-divider" />
+
+  <section class="posts-section">
+    {
+      posts.length === 0 ? (
+        <div class="empty">
+          <p class="text-caption" style="color: var(--fg-secondary);">
+            No posts yet.
+          </p>
+          <a href="/admin" class="btn text-button">Write your first</a>
+        </div>
+      ) : (
+        <div class="posts-list">
+          {posts.map((post, i) => (
+            <article class="post-card surface-white" style={`--i: ${i}`}>
+              <div class="post-card-inner">
+                <div class="post-meta">
+                  <time class="text-caption-mono" datetime={post.data.date.toISOString()}>
+                    {post.data.date.toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </time>
+                </div>
+                <h2 class="post-title text-h4">
+                  <a href={`/blog/${slug(post)}/`}>{post.data.title}</a>
+                </h2>
+                {post.data.description && (
+                  <p class="post-desc text-caption">{post.data.description}</p>
+                )}
+              </div>
+              <a href={`/blog/${slug(post)}/`} class="post-arrow" aria-label="Read more">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </a>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<style is:global>
+  .hero {
+    padding: 1.5rem 0 0;
+  }
+
+  .hero-title {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: var(--type-h1);
+    font-weight: 300;
+    letter-spacing: var(--type-h1-tracking);
+    line-height: var(--type-h1-line);
+    text-transform: uppercase;
+    color: var(--fg);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-subtitle {
+    color: var(--fg-secondary);
+    font-size: var(--type-body);
+    line-height: var(--type-body-line);
+    margin-bottom: 0.75rem;
+    max-width: 30em;
+  }
+
+  .hero-count {
+    display: inline-block;
+    color: var(--fg-secondary);
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+  }
+
+  .section-divider {
+    border: none;
+    height: 1px;
+    background: var(--line-divider);
+    margin: 2rem 0 2rem;
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line-divider);
+    border: 1px solid var(--line-divider);
+  }
+
+  .post-card {
+    display: flex;
+    align-items: stretch;
+    animation: fade-in 0.5s ease-out both;
+    animation-delay: calc(var(--i, 0) * 0.06s);
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .post-card-inner {
+    flex: 1;
+    padding: 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .post-meta time {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--hermes-grey-500);
+  }
+
+  .post-title {
+    margin: 0;
+  }
+
+  .post-title a {
+    color: var(--hermes-frame);
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+
+  .post-title a:hover {
+    opacity: 0.7;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--hermes-white-20);
+  }
+
+  .post-desc {
+    color: var(--hermes-grey-500);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .post-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.25rem;
+    color: var(--hermes-grey-500);
+    text-decoration: none !important;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .post-arrow:hover {
+    color: var(--hermes-primary);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    border: 1px solid var(--line-divider);
+  }
+
+  .empty p {
+    margin-bottom: 1.5rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--fg);
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    transition: all 0.15s;
+  }
+
+  .btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (max-width: 640px) {
+    .hero-title {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: var(--type-h1);
+    }
+    .post-card-inner {
+      padding: 1rem;
+    }
+  }
+</style>

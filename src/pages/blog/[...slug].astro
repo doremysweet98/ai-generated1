@@ -1,0 +1,243 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const { slug } = Astro.params;
+
+const posts = await getCollection('blog');
+const post = posts.find((p) => p.id.replace(/\.md$/, '') === slug);
+
+let Component;
+if (post) {
+  const rendered = await post.render();
+  Component = rendered.Content;
+}
+---
+
+{post && Component ? (
+  <Layout title={`${post.data.title} — NOTES`}>
+    <article class="post-article">
+      <header class="post-header">
+        <a href="/" class="back-link text-caption-mono">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          BACK
+        </a>
+        <time class="text-caption-mono" datetime={post.data.date.toISOString()}>
+          {post.data.date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+      </header>
+      <h1 class="post-title text-h1" style="margin-bottom: 0.5rem;">{post.data.title}</h1>
+      {post.data.description && (
+        <p class="post-excerpt" style="color: var(--fg-secondary); font-size: 1.1em; max-width: 36em;">{post.data.description}</p>
+      )}
+      <hr class="section-divider" />
+      <div class="post-content surface-white">
+        <Component />
+      </div>
+      <nav class="post-footer">
+        <a href="/" class="back-link text-caption-mono">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          BACK TO ALL
+        </a>
+      </nav>
+    </article>
+  </Layout>
+) : (
+  <Layout title="404 — NOTES">
+    <div class="not-found" style="text-align: center; padding: 6rem 2rem;">
+      <h1 class="text-h1" style="margin-bottom: 0.5rem;">404</h1>
+      <p class="text-caption" style="color: var(--fg-secondary); margin-bottom: 2rem;">Post not found</p>
+      <a href="/" class="back-link text-caption-mono">BACK HOME</a>
+    </div>
+  </Layout>
+)}
+
+<style is:global>
+  .post-article {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--fg-secondary);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    transition: color 0.15s;
+  }
+
+  .back-link:hover {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .post-header time {
+    color: var(--fg-secondary);
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+  }
+
+  .section-divider {
+    border: none;
+    height: 1px;
+    background: var(--line-divider);
+    margin: 1.5rem 0 2rem;
+  }
+
+  .post-content {
+    padding: 2rem 2.5rem;
+    line-height: 1.8;
+    font-size: 0.98rem;
+    color: var(--hermes-primary);
+    background: var(--hermes-white);
+    border: 1px solid transparent;
+  }
+
+  .post-content h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin: 2rem 0 0.75rem;
+    color: var(--hermes-frame);
+    letter-spacing: -0.01em;
+  }
+
+  .post-content h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--hermes-frame);
+  }
+
+  .post-content p {
+    margin-bottom: 1rem;
+  }
+
+  .post-content a {
+    color: var(--hermes-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: var(--hermes-white-20);
+  }
+
+  .post-content a:hover {
+    text-decoration-color: var(--hermes-primary);
+  }
+
+  .post-content img {
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem auto;
+    display: block;
+    border: 1px solid var(--hermes-grey-100);
+  }
+
+  .post-content blockquote {
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    border-left: 3px solid var(--hermes-primary);
+    background: var(--hermes-grey-100);
+    color: var(--hermes-grey-500);
+    font-style: italic;
+  }
+
+  .post-content blockquote p {
+    margin-bottom: 0;
+  }
+
+  .post-content code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.88em;
+    padding: 0.15em 0.4em;
+    background: var(--hermes-grey-100);
+    border-radius: 2px;
+  }
+
+  .post-content pre {
+    margin: 1.5rem 0;
+    padding: 1.25rem 1.5rem;
+    background: #f0f0fa;
+    border: 1px solid var(--hermes-grey-100);
+    overflow-x: auto;
+  }
+
+  .post-content pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  .post-content hr {
+    margin: 2rem 0;
+    border: none;
+    height: 1px;
+    background: var(--hermes-grey-100);
+  }
+
+  .post-content strong {
+    color: var(--hermes-frame);
+    font-weight: 600;
+  }
+
+  .post-content ul,
+  .post-content ol {
+    margin: 0.5rem 0 1rem;
+    padding-left: 1.5rem;
+  }
+
+  .post-content li {
+    margin-bottom: 0.25rem;
+  }
+
+  .post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  .post-content th,
+  .post-content td {
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--hermes-grey-100);
+  }
+
+  .post-content th {
+    font-weight: 600;
+    background: var(--hermes-grey-100);
+  }
+
+  .post-footer {
+    margin-top: 2rem;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .post-content {
+      padding: 1.25rem;
+    }
+    .post-article h1.text-h1 {
+      font-size: 2.5rem;
+      line-height: 1.1;
+    }
+  }
+</style>

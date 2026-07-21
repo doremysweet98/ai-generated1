@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4a460"/>
+      <stop offset="30%" stop-color="#ff8c42"/>
+      <stop offset="60%" stop-color="#e8734a"/>
+      <stop offset="85%" stop-color="#c44536"/>
+      <stop offset="100%" stop-color="#2a1a0a"/>
+    </linearGradient>
+    <linearGradient id="dune1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4a04a"/>
+      <stop offset="40%" stop-color="#c4883a"/>
+      <stop offset="100%" stop-color="#8a5a2a"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8b860"/>
+      <stop offset="50%" stop-color="#d4a04a"/>
+      <stop offset="100%" stop-color="#9a6a30"/>
+    </linearGradient>
+    <linearGradient id="dune3" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c08040"/>
+      <stop offset="100%" stop-color="#6a4020"/>
+    </linearGradient>
+    <linearGradient id="dune4" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f0c870"/>
+      <stop offset="40%" stop-color="#d4a04a"/>
+      <stop offset="100%" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd700"/>
+      <stop offset="100%" stop-color="#ff6b35" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sunFilter">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+    <filter id="glowFilter">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="shadowFilter">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+
+  <!-- Sun glow -->
+  <circle cx="650" cy="20" r="80" fill="url(#sunGrad)" filter="url(#sunFilter)" opacity="0.6"/>
+  <circle cx="650" cy="20" r="25" fill="#ffd700" opacity="0.9" filter="url(#glowFilter)"/>
+  <circle cx="650" cy="20" r="12" fill="#fff" opacity="0.8"/>
+
+  <!-- Sun reflection on sand glow -->
+  <ellipse cx="650" cy="420" rx="200" ry="50" fill="#ffd700" opacity="0.08" filter="url(#sunFilter)"/>
+
+  <!-- Back dune (far) -->
+  <path d="M0,320 C100,280 200,290 300,260 C400,230 500,240 600,210 C700,180 760,200 800,190 L800,500 L0,500 Z" fill="url(#dune3)" opacity="0.5"/>
+
+  <!-- Mid dune 1 -->
+  <path d="M0,370 C80,340 150,350 250,320 C350,290 450,300 550,280 C620,265 700,290 800,260 L800,500 L0,500 Z" fill="url(#dune1)"/>
+
+  <!-- Dune ridge highlight -->
+  <path d="M0,370 C80,340 150,350 250,320 C350,290 450,300 550,280 C620,265 700,290 800,260" fill="none" stroke="#f0c870" stroke-width="2" opacity="0.5" filter="url(#glowFilter)"/>
+
+  <!-- Mid dune 2 -->
+  <path d="M0,400 C100,370 200,380 350,350 C450,330 550,340 650,320 C720,305 760,330 800,310 L800,500 L0,500 Z" fill="url(#dune2)"/>
+
+  <!-- Shadow area (left side of dunes) -->
+  <path d="M0,400 L0,370 C80,340 150,350 250,320 L250,400 C150,380 80,380 0,400 Z" fill="#6a4020" opacity="0.4" filter="url(#shadowFilter)"/>
+
+  <!-- Foreground dune -->
+  <path d="M0,460 C120,430 200,440 350,420 C480,400 580,430 700,400 C750,390 780,410 800,400 L800,500 L0,500 Z" fill="url(#dune4)"/>
+
+  <!-- Wind ripples on sand -->
+  <g stroke="#c4883a" stroke-width="0.8" fill="none" opacity="0.3">
+    <path d="M50,440 C80,438 110,440 140,437"/>
+    <path d="M200,435 C230,433 260,435 290,432"/>
+    <path d="M350,430 C380,428 410,430 440,427"/>
+    <path d="M500,425 C530,423 560,425 590,422"/>
+    <path d="M620,420 C650,418 680,420 710,417"/>
+    <path d="M100,455 C130,453 160,455 190,452"/>
+    <path d="M400,450 C430,448 460,450 490,447"/>
+    <path d="M550,445 C580,443 610,445 640,442"/>
+  </g>
+
+  <!-- Camel caravan silhouette (far) -->
+  <g fill="#3a2010" opacity="0.4">
+    <path d="M520,268 C522,260 528,258 530,262 L532,268 L534,270 L532,268 L530,270 L528,268 Z"/>
+    <path d="M538,265 C540,257 546,255 548,259 L550,265 L552,267 L550,265 L548,267 L546,265 Z"/>
+    <path d="M555,270 C557,262 563,260 565,264 L567,270 L569,272 L567,270 L565,272 L563,270 Z"/>
+    <path d="M545,268 L538,267 L530,269" stroke="#3a2010" stroke-width="1" fill="none"/>
+    <path d="M548,266 L555,268" stroke="#3a2010" stroke-width="1" fill="none"/>
+  </g>
+
+  <!-- Sand particles floating -->
+  <g fill="#f0c870" opacity="0.3">
+    <circle cx="300" cy="200" r="1"/><circle cx="450" cy="180" r="0.8"/>
+    <circle cx="550" cy="220" r="1.2"/><circle cx="380" cy="240" r="0.7"/>
+    <circle cx="620" cy="190" r="0.9"/><circle cx="250" cy="260" r="0.6"/>
+  </g>
+</svg>

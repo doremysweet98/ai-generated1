@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0a2e"/>
+      <stop offset="30%" stop-color="#1a1a4e"/>
+      <stop offset="60%" stop-color="#0d3b4f"/>
+      <stop offset="100%" stop-color="#0a1628"/>
+    </linearGradient>
+    <linearGradient id="aurora1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00ff88" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#00ff88" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#00d4ff" stop-opacity="0.25"/>
+      <stop offset="75%" stop-color="#a855f7" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#ff6b6b" stop-opacity="0.2"/>
+      <stop offset="60%" stop-color="#ffd93d" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffd93d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#050d1a"/>
+    </linearGradient>
+    <filter id="auroraBlur">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="glowBlur">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+
+  <!-- Stars -->
+  <g fill="#fff" opacity="0.7">
+    <circle cx="80" cy="40" r="1.2"/><circle cx="200" cy="60" r="0.8"/>
+    <circle cx="320" cy="25" r="1"/><circle cx="450" cy="50" r="1.5"/>
+    <circle cx="560" cy="35" r="0.7"/><circle cx="700" cy="55" r="1.2"/>
+    <circle cx="150" cy="90" r="0.6"/><circle cx="400" cy="80" r="0.9"/>
+    <circle cx="620" cy="70" r="1.1"/><circle cx="750" cy="30" r="0.8"/>
+    <circle cx="50" cy="110" r="0.5"/><circle cx="500" cy="95" r="0.7"/>
+  </g>
+
+  <!-- Aurora bands -->
+  <g filter="url(#auroraBlur)">
+    <path d="M-50,120 C100,60 200,180 350,100 S550,140 700,80 S850,160 900,100 L900,200 C750,260 550,180 350,220 S100,200 -50,260 Z" fill="url(#aurora1)" opacity="0.8"/>
+    <path d="M-50,160 C150,220 250,100 400,150 S600,100 750,160 S850,120 900,160 L900,240 C750,200 600,260 400,220 S150,280 -50,240 Z" fill="url(#aurora2)" opacity="0.5"/>
+  </g>
+
+  <!-- Mountain silhouette -->
+  <path d="M0,350 L80,280 L150,320 L220,250 L280,290 L340,210 L400,260 L460,180 L520,240 L580,200 L640,250 L700,230 L760,270 L800,250 L800,500 L0,500 Z" fill="#0a0a1a" opacity="0.9"/>
+
+  <!-- Snow caps -->
+  <g fill="#e8e8f0" opacity="0.3">
+    <path d="M220,250 L200,268 L240,268 Z"/>
+    <path d="M340,210 L320,230 L360,230 Z"/>
+    <path d="M460,180 L440,200 L480,200 Z"/>
+    <path d="M580,200 L560,220 L600,220 Z"/>
+  </g>
+
+  <!-- Lake -->
+  <rect x="0" y="380" width="800" height="120" fill="url(#lake)"/>
+
+  <!-- Aurora reflection in lake -->
+  <g filter="url(#auroraBlur)" opacity="0.4" transform="scale(1,-1) translate(0,-860)">
+    <path d="M-50,120 C100,60 200,180 350,100 S550,140 700,80 S850,160 900,100 L900,200 C750,260 550,180 350,220 S100,200 -50,260 Z" fill="url(#aurora1)"/>
+  </g>
+
+  <!-- Moon/glow -->
+  <circle cx="650" cy="60" r="2" fill="#fff" opacity="0.4" filter="url(#glowBlur)"/>
+  <circle cx="650" cy="60" r="1" fill="#fff"/>
+
+  <!-- Light glow behind mountains -->
+  <ellipse cx="460" cy="200" rx="100" ry="60" fill="#ffd93d" opacity="0.06" filter="url(#glowBlur)"/>
+</svg>

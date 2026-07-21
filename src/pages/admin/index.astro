@@ -1,0 +1,571 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="WRITE — NOTES">
+  <section class="admin">
+    <header class="admin-header">
+      <div>
+        <h1 class="text-h1">WRITE</h1>
+        <p class="text-caption" style="color: var(--fg-secondary);">Markdown editor — drag & drop images</p>
+      </div>
+      <div class="admin-actions">
+        <button id="previewBtn" class="btn-secondary text-caption-mono">PREVIEW</button>
+        <button id="publishBtn" class="btn-primary text-button">PUBLISH</button>
+      </div>
+    </header>
+
+    <div class="editor">
+      <div class="editor-field">
+        <input type="text" id="titleInput" placeholder="Title" class="title-input text-h2" />
+      </div>
+      <div class="editor-field">
+        <input type="text" id="slugInput" placeholder="Custom slug (optional, auto-generated from title)" class="slug-input text-caption" />
+      </div>
+      <div class="editor-toolbar">
+        <button class="tb-btn" data-wrap="**" title="Bold"><strong>B</strong></button>
+        <button class="tb-btn" data-wrap="*" title="Italic"><em>I</em></button>
+        <button class="tb-btn" data-insert="## " title="Heading">H2</button>
+        <button class="tb-btn" data-insert="> " title="Blockquote">"</button>
+        <button class="tb-btn" data-insert="```\n\n```" title="Code">&lt;/&gt;</button>
+        <button class="tb-btn" data-insert="- " title="List">*</button>
+        <button class="tb-btn" data-insert="---\n" title="Divider">—</button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" id="imageUploadBtn" title="Upload image">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </button>
+        <input type="file" id="imageInput" accept="image/*" hidden />
+        <span id="uploadStatus" class="upload-status"></span>
+      </div>
+      <div class="editor-textarea-wrapper">
+        <textarea id="editor" placeholder="Start writing..." spellcheck="false"></textarea>
+        <div id="editorPreview" class="preview hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Publish modal -->
+  <div id="publishModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content surface-white">
+      <div class="modal-header">
+        <h3 class="text-h4">Confirm publish</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="text-caption-mono">Password</label>
+          <input type="password" id="passwordInput" placeholder="Admin password" />
+        </div>
+        <div id="publishError" class="msg msg-error hidden"></div>
+        <div id="publishSuccess" class="msg msg-success hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary text-caption-mono" id="modalCancel">CANCEL</button>
+        <button class="btn-primary text-button" id="confirmPublish">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .admin {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .admin-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    gap: 1rem;
+  }
+
+  .admin-header h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  .admin-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--fg);
+    color: var(--fg);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .btn-primary:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--line-divider);
+    color: var(--fg-secondary);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  .editor-field {
+    margin-bottom: 1rem;
+  }
+
+  .title-input {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line-divider);
+    color: var(--fg);
+    padding: 0.5rem 0;
+    outline: none;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: var(--type-h2);
+    font-weight: 300;
+    letter-spacing: var(--type-h2-tracking);
+    line-height: var(--type-h2-line);
+    text-transform: uppercase;
+  }
+
+  .title-input::placeholder {
+    color: var(--fg-secondary);
+    opacity: 0.4;
+  }
+
+  .title-input:focus {
+    border-bottom-color: var(--fg);
+  }
+
+  .slug-input {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line-divider);
+    color: var(--fg-secondary);
+    padding: 0.4rem 0;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+
+  .slug-input::placeholder {
+    color: var(--fg-secondary);
+    opacity: 0.5;
+  }
+
+  .slug-input:focus {
+    border-bottom-color: var(--fg);
+  }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line-divider);
+    flex-wrap: wrap;
+  }
+
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    background: transparent;
+    border: none;
+    color: var(--fg-secondary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.1s;
+    font-family: inherit;
+  }
+
+  .tb-btn:hover {
+    background: var(--hermes-white-20);
+    color: var(--fg);
+  }
+
+  .tb-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--line-divider);
+    margin: 0 0.25rem;
+  }
+
+  .upload-status {
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+  }
+
+  .editor-textarea-wrapper {
+    margin-top: 0.5rem;
+  }
+
+  .editor-textarea-wrapper textarea {
+    width: 100%;
+    min-height: 400px;
+    padding: 1rem 0;
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+  }
+
+  .editor-textarea-wrapper textarea::placeholder {
+    color: var(--fg-secondary);
+    opacity: 0.4;
+  }
+
+  .preview {
+    min-height: 400px;
+    padding: 1rem 0;
+    color: var(--fg);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    overflow-y: auto;
+  }
+
+  .preview.hidden {
+    display: none;
+  }
+
+  .modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal.hidden { display: none; }
+
+  .modal-backdrop {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+  }
+
+  .modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 400px;
+    padding: 1.5rem;
+    border: 1px solid var(--line-divider);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    color: var(--hermes-frame);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--hermes-grey-500);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    color: var(--hermes-primary);
+  }
+
+  .modal-body {
+    margin-bottom: 1rem;
+  }
+
+  .field {
+    margin-bottom: 0.75rem;
+  }
+
+  .field label {
+    display: block;
+    color: var(--hermes-grey-500);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+
+  .field input[type="password"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--hermes-grey-100);
+    background: var(--hermes-white);
+    color: var(--hermes-primary);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .field input[type="password"]:focus {
+    border-color: var(--hermes-primary);
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .modal-footer .btn-primary,
+  .modal-footer .btn-secondary {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+  }
+
+  .modal-footer .btn-primary {
+    background: var(--hermes-primary);
+    color: var(--hermes-white);
+    border-color: var(--hermes-primary);
+  }
+
+  .modal-footer .btn-primary:hover {
+    background: var(--hermes-frame);
+  }
+
+  .modal-footer .btn-secondary {
+    border-color: var(--hermes-grey-100);
+    color: var(--hermes-grey-500);
+  }
+
+  .modal-footer .btn-secondary:hover {
+    border-color: var(--hermes-primary);
+    color: var(--hermes-primary);
+  }
+
+  .msg {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+
+  .msg-error {
+    color: #d32f2f;
+    background: #fdecea;
+  }
+
+  .msg-success {
+    color: #2e7d32;
+    background: #e8f5e9;
+  }
+
+  .msg.hidden { display: none; }
+
+  .msg-success a {
+    color: var(--hermes-primary);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .admin-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .title-input {
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+  }
+</style>
+
+<script>
+  const editor = document.getElementById('editor');
+  const titleInput = document.getElementById('titleInput');
+  const slugInput = document.getElementById('slugInput');
+  const previewBtn = document.getElementById('previewBtn');
+  const publishBtn = document.getElementById('publishBtn');
+  const imageUploadBtn = document.getElementById('imageUploadBtn');
+  const imageInput = document.getElementById('imageInput');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const editorPreview = document.getElementById('editorPreview');
+  const publishModal = document.getElementById('publishModal');
+  const modalClose = document.getElementById('modalClose');
+  const modalCancel = document.getElementById('modalCancel');
+  const confirmPublish = document.getElementById('confirmPublish');
+  const passwordInput = document.getElementById('passwordInput');
+  const publishError = document.getElementById('publishError');
+  const publishSuccess = document.getElementById('publishSuccess');
+
+  // Toolbar
+  document.querySelectorAll('.tb-btn[data-wrap]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const w = btn.dataset.wrap;
+      const s = editor.selectionStart, e = editor.selectionEnd;
+      const val = editor.value;
+      editor.value = val.slice(0, s) + w + val.slice(s, e) + w + val.slice(e);
+      editor.selectionStart = s + w.length;
+      editor.selectionEnd = e + w.length;
+      editor.focus();
+    });
+  });
+
+  document.querySelectorAll('.tb-btn[data-insert]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ins = btn.dataset.insert;
+      const s = editor.selectionStart;
+      editor.value = editor.value.slice(0, s) + ins + editor.value.slice(s);
+      editor.selectionStart = s + ins.length;
+      editor.focus();
+    });
+  });
+
+  imageUploadBtn.addEventListener('click', () => imageInput.click());
+
+  editor.addEventListener('dragover', e => { e.preventDefault(); });
+  editor.addEventListener('drop', e => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) uploadImage(file);
+  });
+
+  imageInput.addEventListener('change', () => {
+    if (imageInput.files[0]) { uploadImage(imageInput.files[0]); imageInput.value = ''; }
+  });
+
+  async function uploadImage(file) {
+    uploadStatus.textContent = 'Uploading...';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const r = await fetch('/api/upload', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (d.url) {
+        const md = `![${file.name}](${d.url})`;
+        const s = editor.selectionStart;
+        editor.value = editor.value.slice(0, s) + md + editor.value.slice(s);
+        editor.selectionStart = s + md.length;
+        uploadStatus.textContent = '✓ Inserted';
+      } else {
+        uploadStatus.textContent = '✗ Failed';
+      }
+    } catch { uploadStatus.textContent = '✗ Error'; }
+    setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
+  }
+
+  // Preview
+  let previewMode = false;
+  previewBtn.addEventListener('click', () => {
+    previewMode = !previewMode;
+    if (previewMode) {
+      editor.style.display = 'none';
+      editorPreview.classList.remove('hidden');
+      previewBtn.textContent = 'EDIT';
+      editorPreview.innerHTML = '<p>' + editor.value
+        .replace(/^### (.+)/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)/gm, '<h2>$1</h2>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/^> (.+)/gm, '<blockquote><p>$1</p></blockquote>')
+        .replace(/^- (.+)/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')
+        .replace(/^---$/gm, '<hr>')
+        .replace(/\n\n/g, '</p><p>') + '</p>';
+    } else {
+      editor.style.display = '';
+      editorPreview.classList.add('hidden');
+      previewBtn.textContent = 'PREVIEW';
+    }
+  });
+
+  // Publish
+  publishBtn.addEventListener('click', () => {
+    if (!titleInput.value.trim()) return titleInput.focus();
+    passwordInput.value = '';
+    publishError.classList.add('hidden');
+    publishSuccess.classList.add('hidden');
+    publishModal.classList.remove('hidden');
+    passwordInput.focus();
+  });
+
+  function closeModal() { publishModal.classList.add('hidden'); }
+  modalClose.addEventListener('click', closeModal);
+  modalCancel.addEventListener('click', closeModal);
+  publishModal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+
+  confirmPublish.addEventListener('click', async () => {
+    const pw = passwordInput.value.trim();
+    if (!pw) {
+      publishError.textContent = 'Enter password';
+      publishError.classList.remove('hidden');
+      return;
+    }
+    confirmPublish.disabled = true;
+    confirmPublish.textContent = 'PUBLISHING...';
+    publishError.classList.add('hidden');
+    publishSuccess.classList.add('hidden');
+    try {
+      const r = await fetch('/api/post', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: titleInput.value.trim(),
+          content: editor.value,
+          slug: slugInput.value.trim() || undefined,
+          password: pw,
+        }),
+      });
+      const d = await r.json();
+      if (d.url) {
+        publishSuccess.innerHTML = `Published! <a href="${d.url}" target="_blank">View →</a>`;
+        publishSuccess.classList.remove('hidden');
+      } else {
+        publishError.textContent = d.error || 'Failed';
+        publishError.classList.remove('hidden');
+      }
+    } catch {
+      publishError.textContent = 'Network error';
+      publishError.classList.remove('hidden');
+    }
+    confirmPublish.disabled = false;
+    confirmPublish.textContent = 'CONFIRM';
+  });
+
+  passwordInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmPublish.click();
+  });
+</script>

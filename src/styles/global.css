@@ -1,0 +1,190 @@
+/* Design tokens sourced from @nous-research/ui (Nous Research design system) */
+
+:root {
+  /* ── Colors ── */
+  --hermes-primary: #0000f2;
+  --hermes-frame: #00008e;
+  --hermes-white: #f5f5f5;
+  --hermes-white-90: color-mix(in srgb, var(--hermes-white) 90%, transparent);
+  --hermes-white-60: color-mix(in srgb, var(--hermes-white) 60%, transparent);
+  --hermes-white-20: color-mix(in srgb, var(--hermes-white) 20%, transparent);
+  --hermes-accent: #edff45;
+  --hermes-grey-100: #eceaf5;
+  --hermes-grey-500: #575380;
+  --hermes-paper: #ffffff;
+
+  /* ── Background / Foreground ── */
+  --bg: var(--hermes-primary);
+  --bg-base: var(--hermes-primary);
+  --fg: var(--hermes-white);
+  --fg-secondary: var(--hermes-white-60);
+  --line: var(--hermes-white);
+  --line-divider: var(--hermes-white-20);
+
+  /* ── Typography (mobile-first) ── */
+  --type-h1: 3.25rem;
+  --type-h1-line: 3.5rem;
+  --type-h1-tracking: 0.03em;
+
+  --type-h2: 2.625rem;
+  --type-h2-line: 3rem;
+  --type-h2-tracking: 0.03em;
+
+  --type-h3: 2.5rem;
+  --type-h3-line: 2.5rem;
+
+  --type-h4: 1.25rem;
+  --type-h4-line: 1.5rem;
+
+  --type-body: 1rem;
+  --type-body-line: 1.25rem;
+
+  --type-button: 1.125rem;
+  --type-button-tracking: 0.01em;
+
+  --type-caption: 0.875rem;
+  --type-caption-line: 1.25rem;
+  --type-caption-tracking: 0.05em;
+
+  /* ── Spacing ── */
+  --space-section-h: 0.75rem;
+  --space-section-v: 3.5rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --type-h1: 7.25rem;
+    --type-h1-line: 6.75rem;
+    --type-h2: 5.5rem;
+    --type-h2-line: 6rem;
+    --type-h3: 4rem;
+    --type-h3-line: 4rem;
+    --type-h4: 2.25rem;
+    --type-h4-line: 2.5rem;
+    --type-body: 1rem;
+    --type-body-line: 1.75rem;
+    --type-button: 1.25rem;
+    --type-button-line: 2rem;
+    --type-caption: 1rem;
+    --space-section-h: 10rem;
+    --space-section-v: 6rem;
+  }
+}
+
+/* ── Surface white (cards, panels) ── */
+.surface-white {
+  --bg: var(--hermes-white);
+  --bg-base: var(--hermes-white);
+  --fg: var(--hermes-primary);
+  --fg-secondary: var(--hermes-grey-500);
+  --line: var(--hermes-primary);
+  --line-divider: var(--hermes-white-20);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--type-body);
+  line-height: var(--type-body-line);
+  color: var(--fg);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--hermes-accent);
+  color: var(--hermes-primary);
+}
+
+/* ── Typography utilities ── */
+.text-h1 {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: var(--type-h1);
+  font-weight: 300;
+  letter-spacing: var(--type-h1-tracking);
+  line-height: var(--type-h1-line);
+  text-transform: uppercase;
+}
+
+.text-h2 {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: var(--type-h2);
+  font-weight: 300;
+  letter-spacing: var(--type-h2-tracking);
+  line-height: var(--type-h2-line);
+  text-transform: uppercase;
+}
+
+.text-h3 {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: var(--type-h3);
+  font-weight: 300;
+  line-height: var(--type-h3-line);
+  text-transform: uppercase;
+}
+
+.text-h4 {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: var(--type-h4);
+  font-weight: 400;
+  line-height: var(--type-h4-line);
+}
+
+.text-button {
+  font-size: var(--type-button);
+  font-weight: 500;
+  letter-spacing: var(--type-button-tracking);
+  line-height: var(--type-button-line);
+  text-transform: uppercase;
+}
+
+.text-caption-mono {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-tracking);
+  line-height: var(--type-caption-line);
+  text-transform: uppercase;
+}
+
+.text-caption {
+  font-size: var(--type-caption);
+  font-weight: 400;
+  line-height: var(--type-caption-line);
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--line-divider);
+  transition: text-decoration-color 0.2s;
+}
+
+a:hover {
+  text-decoration-color: var(--fg);
+}
+
+::view-transition-old(page),
+::view-transition-new(page) {
+  animation-duration: 0.25s;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(page) {
+  animation: fade-out 0.25s ease-out;
+}
+::view-transition-new(page) {
+  animation: fade-in 0.25s ease-out;
+}
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }

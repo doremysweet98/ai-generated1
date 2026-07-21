@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="logo text-caption-mono">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="7" fill="currentColor"/>
+            <path d="M8 20V10l4-2v10l-4 2zM14 18l4-2V8l-4 2v8z" fill="var(--bg)" opacity="0.9"/>
+          </svg>
+          NOTES
+        </a>
+        <nav>
+          <a href="/" class="text-caption-mono">Home</a>
+          <a href="/admin" class="text-caption-mono">Write</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span class="text-caption" style="color: var(--fg-secondary)">© {new Date().getFullYear()}</span>
+        <span class="text-caption" style="color: var(--fg-secondary)">Powered by Astro</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--line-divider);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-section-h);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--fg);
+    text-decoration-color: transparent !important;
+    letter-spacing: 0.1em;
+  }
+
+  .logo:hover {
+    color: var(--fg);
+    opacity: 0.8;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  nav a {
+    color: var(--fg-secondary);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: 2px;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+  }
+
+  nav a:hover {
+    color: var(--fg);
+    background: var(--hermes-white-20);
+    text-decoration: none;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line-divider);
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem var(--space-section-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem var(--space-section-h) 2rem;
+    min-height: calc(100vh - 140px);
+  }
+
+  @media (max-width: 640px) {
+    .header-inner {
+      padding: 0 1rem;
+    }
+    main {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    .footer-inner {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="springSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8f4f8"/>
+      <stop offset="100%" stop-color="#f0f0e8"/>
+    </linearGradient>
+    <linearGradient id="blossomGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffb7c5"/>
+      <stop offset="50%" stop-color="#ff8fa3"/>
+      <stop offset="100%" stop-color="#ffb7c5"/>
+    </linearGradient>
+    <radialGradient id="blossomCenter" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#ff6b8a"/>
+      <stop offset="60%" stop-color="#ff8fa3"/>
+      <stop offset="100%" stop-color="#ffb7c5" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="petalFilter">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="800" height="500" fill="url(#springSky)"/>
+
+  <!-- Background pagoda/mountain -->
+  <g opacity="0.08">
+    <path d="M280,340 L320,260 L340,300 L360,240 L380,280 L400,220 L420,280 L440,240 L460,300 L480,260 L520,340" fill="none" stroke="#4a6a8a" stroke-width="2"/>
+    <rect x="340" y="300" width="20" height="40" fill="#4a6a8a"/>
+    <rect x="440" y="260" width="16" height="80" fill="#4a6a8a"/>
+  </g>
+
+  <!-- Branch 1 (from left) -->
+  <g>
+    <path d="M0,280 C80,270 150,240 200,220 S280,190 320,200" fill="none" stroke="#5a3a2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M120,255 C100,220 90,190 100,170" fill="none" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M200,220 C220,195 250,180 280,175" fill="none" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M160,235 C180,210 190,195 185,175" fill="none" stroke="#5a3a2a" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Branch 2 (from right) -->
+  <g>
+    <path d="M800,250 C720,240 650,220 580,210 S490,195 450,205" fill="none" stroke="#5a3a2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M650,225 C630,195 620,170 630,155" fill="none" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M540,210 C520,185 500,170 490,158" fill="none" stroke="#5a3a2a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M580,210 C590,185 610,170 620,160" fill="none" stroke="#5a3a2a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Blossom clusters -->
+  <!-- Cluster 1 -->
+  <g filter="url(#softGlow)" opacity="0.15">
+    <circle cx="100" cy="170" r="15" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="95" cy="165" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="105" cy="168" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="98" cy="175" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="90" cy="172" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="100" cy="170" r="3" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Cluster 2 -->
+  <g filter="url(#softGlow)" opacity="0.15">
+    <circle cx="280" cy="175" r="18" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="275" cy="170" r="5.5" fill="url(#blossomGrad)"/>
+    <circle cx="285" cy="173" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="278" cy="180" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="288" cy="178" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="270" cy="177" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="282" cy="175" r="3.5" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Cluster 3 -->
+  <g filter="url(#softGlow)" opacity="0.15">
+    <circle cx="185" cy="175" r="14" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="180" cy="172" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="190" cy="174" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="185" cy="179" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="183" cy="175" r="3" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Cluster 4 (right side) -->
+  <g filter="url(#softGlow)" opacity="0.12">
+    <circle cx="630" cy="155" r="16" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="625" cy="150" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="635" cy="153" r="5" fill="url(#blossomGrad)"/>
+    <circle cx="628" cy="160" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="638" cy="157" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="632" cy="155" r="3" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Cluster 5 -->
+  <g filter="url(#softGlow)" opacity="0.12">
+    <circle cx="490" cy="158" r="15" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="485" cy="154" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="495" cy="156" r="4.5" fill="url(#blossomGrad)"/>
+    <circle cx="488" cy="162" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="492" cy="158" r="3" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Cluster 6 -->
+  <g filter="url(#softGlow)" opacity="0.12">
+    <circle cx="620" cy="160" r="12" fill="#ffb7c5"/>
+  </g>
+  <g>
+    <circle cx="616" cy="158" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="624" cy="160" r="4" fill="url(#blossomGrad)"/>
+    <circle cx="620" cy="165" r="3.5" fill="url(#blossomGrad)"/>
+    <circle cx="620" cy="161" r="2.5" fill="url(#blossomCenter)"/>
+  </g>
+
+  <!-- Falling petals -->
+  <g filter="url(#petalFilter)" opacity="0.5">
+    <ellipse cx="200" cy="260" rx="3" ry="1.5" fill="#ffb7c5" transform="rotate(30,200,260)"/>
+    <ellipse cx="320" cy="300" rx="2.5" ry="1.2" fill="#ffc8d5" transform="rotate(-20,320,300)"/>
+    <ellipse cx="450" cy="280" rx="3" ry="1.5" fill="#ffb7c5" transform="rotate(45,450,280)"/>
+    <ellipse cx="150" cy="320" rx="2" ry="1" fill="#ffc8d5" transform="rotate(-35,150,320)"/>
+    <ellipse cx="550" cy="310" rx="2.5" ry="1.2" fill="#ffb7c5" transform="rotate(25,550,310)"/>
+    <ellipse cx="380" cy="350" rx="2" ry="1" fill="#ffc8d5" transform="rotate(-15,380,350)"/>
+    <ellipse cx="680" cy="290" rx="2.5" ry="1.2" fill="#ffb7c5" transform="rotate(40,680,290)"/>
+    <ellipse cx="280" cy="380" rx="2" ry="1" fill="#ffc8d5" transform="rotate(-25,280,380)"/>
+  </g>
+
+  <!-- Traditional building silhouette -->
+  <g fill="#2a1a0a" opacity="0.15">
+    <!-- Roof tier 1 -->
+    <polygon points="350,320 300,340 500,340"/>
+    <polygon points="350,320 340,330 360,330"/>
+    <rect x="330" y="340" width="140" height="100" rx="2"/>
+    <!-- Roof tier 2 -->
+    <polygon points="370,300 340,320 460,320"/>
+    <rect x="355" y="320" width="90" height="20"/>
+  </g>
+
+  <!-- Japanese text decoration -->
+  <g fill="#8a6a5a" opacity="0.04">
+    <text x="400" y="445" text-anchor="middle" font-size="20" font-family="serif">春</text>
+  </g>
+
+  <!-- Soft ground -->
+  <rect x="0" y="440" width="800" height="60" fill="#d4c8a8" opacity="0.3"/>
+  <path d="M0,440 C100,435 200,445 400,438 S600,442 800,436 L800,500 L0,500 Z" fill="#c8bca0" opacity="0.2"/>
+</svg>
