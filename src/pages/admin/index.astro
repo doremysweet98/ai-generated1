@@ -2,46 +2,99 @@
 import Layout from '../../layouts/Layout.astro';
 ---
 
-<Layout title="WRITE — NOTES">
+<Layout title="ADMIN — NOTES">
   <section class="admin">
-    <header class="admin-header">
-      <div>
-        <h1 class="text-h1">WRITE</h1>
-        <p class="text-caption" style="color: var(--fg-secondary);">Markdown editor — drag & drop images</p>
-      </div>
-      <div class="admin-actions">
-        <button id="previewBtn" class="btn-secondary text-caption-mono">PREVIEW</button>
-        <button id="publishBtn" class="btn-primary text-button">PUBLISH</button>
-      </div>
-    </header>
+    <!-- Tabs -->
+    <nav class="admin-tabs">
+      <button class="tab-btn active" data-tab="write">WRITE</button>
+      <button class="tab-btn" data-tab="posts">POSTS</button>
+      <button class="tab-btn" data-tab="files">FILES</button>
+    </nav>
 
-    <div class="editor">
-      <div class="editor-field">
-        <input type="text" id="titleInput" placeholder="Title" class="title-input text-h2" />
+    <!-- Tab: Write -->
+    <div class="tab-content active" id="tab-write">
+      <header class="admin-header">
+        <div>
+          <h1 class="text-h1" id="editorTitle">WRITE</h1>
+          <p class="text-caption" style="color: var(--fg-secondary);">Markdown editor — drag & drop images</p>
+        </div>
+        <div class="admin-actions">
+          <button id="previewBtn" class="btn-secondary text-caption-mono">PREVIEW</button>
+          <button id="cancelEditBtn" class="btn-secondary text-caption-mono hidden">CANCEL</button>
+          <button id="publishBtn" class="btn-primary text-button">PUBLISH</button>
+        </div>
+      </header>
+
+      <div class="editor">
+        <div class="editor-field">
+          <input type="text" id="titleInput" placeholder="Title" class="title-input text-h2" />
+        </div>
+        <div class="editor-field">
+          <input type="text" id="slugInput" placeholder="Custom slug (optional, auto-generated from title)" class="slug-input text-caption" />
+        </div>
+        <input type="hidden" id="editSlug" value="" />
+        <div class="editor-toolbar">
+          <button class="tb-btn" data-wrap="**" title="Bold"><strong>B</strong></button>
+          <button class="tb-btn" data-wrap="*" title="Italic"><em>I</em></button>
+          <button class="tb-btn" data-insert="## " title="Heading">H2</button>
+          <button class="tb-btn" data-insert="> " title="Blockquote">&quot;</button>
+          <button class="tb-btn" data-insert="```\n\n```" title="Code">&lt;/&gt;</button>
+          <button class="tb-btn" data-insert="- " title="List">*</button>
+          <button class="tb-btn" data-insert="---\n" title="Divider">—</button>
+          <span class="tb-sep"></span>
+          <button class="tb-btn" id="imageUploadBtn" title="Upload image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </button>
+          <input type="file" id="imageInput" accept="image/*" hidden />
+          <span id="uploadStatus" class="upload-status"></span>
+          <span class="tb-sep"></span>
+          <button class="tb-btn" id="fileUploadBtn" title="Upload file">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </button>
+          <input type="file" id="fileInput" hidden />
+        </div>
+        <div class="editor-textarea-wrapper">
+          <textarea id="editor" placeholder="Start writing..." spellcheck="false"></textarea>
+          <div id="editorPreview" class="preview hidden"></div>
+        </div>
       </div>
-      <div class="editor-field">
-        <input type="text" id="slugInput" placeholder="Custom slug (optional, auto-generated from title)" class="slug-input text-caption" />
+    </div>
+
+    <!-- Tab: Posts -->
+    <div class="tab-content" id="tab-posts">
+      <div class="admin-panel">
+        <div class="post-list-header">
+          <h2 class="text-h3">ALL POSTS</h2>
+          <span id="postCount" class="text-caption-mono" style="color: var(--fg-secondary);"></span>
+        </div>
+        <div id="postList" class="post-list">
+          <p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">Loading...</p>
+        </div>
       </div>
-      <div class="editor-toolbar">
-        <button class="tb-btn" data-wrap="**" title="Bold"><strong>B</strong></button>
-        <button class="tb-btn" data-wrap="*" title="Italic"><em>I</em></button>
-        <button class="tb-btn" data-insert="## " title="Heading">H2</button>
-        <button class="tb-btn" data-insert="> " title="Blockquote">"</button>
-        <button class="tb-btn" data-insert="```\n\n```" title="Code">&lt;/&gt;</button>
-        <button class="tb-btn" data-insert="- " title="List">*</button>
-        <button class="tb-btn" data-insert="---\n" title="Divider">—</button>
-        <span class="tb-sep"></span>
-        <button class="tb-btn" id="imageUploadBtn" title="Upload image">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-          </svg>
-        </button>
-        <input type="file" id="imageInput" accept="image/*" hidden />
-        <span id="uploadStatus" class="upload-status"></span>
-      </div>
-      <div class="editor-textarea-wrapper">
-        <textarea id="editor" placeholder="Start writing..." spellcheck="false"></textarea>
-        <div id="editorPreview" class="preview hidden"></div>
+    </div>
+
+    <!-- Tab: Files -->
+    <div class="tab-content" id="tab-files">
+      <div class="admin-panel">
+        <header class="files-header">
+          <h2 class="text-h3">FILES</h2>
+          <div class="file-upload-area">
+            <button id="fileUploadMainBtn" class="btn-primary text-caption-mono">UPLOAD</button>
+            <input type="file" id="fileInputMain" hidden />
+          </div>
+        </header>
+        <div id="uploadProgress" class="upload-progress hidden"></div>
+        <div id="fileList" class="file-list">
+          <p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">Loading...</p>
+        </div>
+        <div class="file-password-area">
+          <input type="password" id="filesPassword" placeholder="Admin password" class="file-pw-input" />
+          <button id="refreshFilesBtn" class="btn-secondary text-caption-mono">REFRESH</button>
+        </div>
       </div>
     </div>
   </section>
@@ -51,7 +104,7 @@ import Layout from '../../layouts/Layout.astro';
     <div class="modal-backdrop"></div>
     <div class="modal-content surface-white">
       <div class="modal-header">
-        <h3 class="text-h4">Confirm publish</h3>
+        <h3 class="text-h4" id="modalTitle">Confirm publish</h3>
         <button class="modal-close" id="modalClose">&times;</button>
       </div>
       <div class="modal-body">
@@ -68,13 +121,70 @@ import Layout from '../../layouts/Layout.astro';
       </div>
     </div>
   </div>
+
+  <!-- Delete modal -->
+  <div id="deleteModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content surface-white">
+      <div class="modal-header">
+        <h3 class="text-h4">Delete post</h3>
+        <button class="modal-close" id="deleteModalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-caption" id="deleteConfirmText" style="color: var(--hermes-grey-500); margin-bottom: 1rem;">Are you sure you want to delete this post?</p>
+        <div class="field">
+          <label class="text-caption-mono">Password</label>
+          <input type="password" id="deletePasswordInput" placeholder="Admin password" />
+        </div>
+        <div id="deleteError" class="msg msg-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary text-caption-mono" id="deleteCancel">CANCEL</button>
+        <button class="btn-primary text-button" id="confirmDelete" style="background: #d32f2f; border-color: #d32f2f; color: white;">DELETE</button>
+      </div>
+    </div>
+  </div>
 </Layout>
 
 <style is:global>
   .admin {
-    max-width: 800px;
+    max-width: 860px;
     margin: 0 auto;
   }
+
+  .admin-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--line-divider);
+  }
+
+  .tab-btn {
+    padding: 0.6rem 1.5rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--fg-secondary);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover {
+    color: var(--fg);
+    background: var(--hermes-white-20);
+  }
+
+  .tab-btn.active {
+    color: var(--fg);
+    border-bottom-color: var(--fg);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
 
   .admin-header {
     display: flex;
@@ -84,9 +194,7 @@ import Layout from '../../layouts/Layout.astro';
     gap: 1rem;
   }
 
-  .admin-header h1 {
-    margin-bottom: 0.25rem;
-  }
+  .admin-header h1 { margin-bottom: 0.25rem; }
 
   .admin-actions {
     display: flex;
@@ -107,7 +215,6 @@ import Layout from '../../layouts/Layout.astro';
     transition: all 0.15s;
     font-family: inherit;
   }
-
   .btn-primary:hover {
     background: var(--fg);
     color: var(--bg);
@@ -126,15 +233,30 @@ import Layout from '../../layouts/Layout.astro';
     transition: all 0.15s;
     font-family: inherit;
   }
-
   .btn-secondary:hover {
     border-color: var(--fg);
     color: var(--fg);
   }
 
-  .editor-field {
-    margin-bottom: 1rem;
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid #ef5350;
+    color: #ef5350;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
   }
+  .btn-danger:hover {
+    background: #ef5350;
+    color: white;
+  }
+
+  .editor-field { margin-bottom: 1rem; }
 
   .title-input {
     display: block;
@@ -152,15 +274,8 @@ import Layout from '../../layouts/Layout.astro';
     line-height: var(--type-h2-line);
     text-transform: uppercase;
   }
-
-  .title-input::placeholder {
-    color: var(--fg-secondary);
-    opacity: 0.4;
-  }
-
-  .title-input:focus {
-    border-bottom-color: var(--fg);
-  }
+  .title-input::placeholder { color: var(--fg-secondary); opacity: 0.4; }
+  .title-input:focus { border-bottom-color: var(--fg); }
 
   .slug-input {
     display: block;
@@ -174,15 +289,8 @@ import Layout from '../../layouts/Layout.astro';
     font-family: inherit;
     font-size: 0.85rem;
   }
-
-  .slug-input::placeholder {
-    color: var(--fg-secondary);
-    opacity: 0.5;
-  }
-
-  .slug-input:focus {
-    border-bottom-color: var(--fg);
-  }
+  .slug-input::placeholder { color: var(--fg-secondary); opacity: 0.5; }
+  .slug-input:focus { border-bottom-color: var(--fg); }
 
   .editor-toolbar {
     display: flex;
@@ -208,11 +316,7 @@ import Layout from '../../layouts/Layout.astro';
     transition: all 0.1s;
     font-family: inherit;
   }
-
-  .tb-btn:hover {
-    background: var(--hermes-white-20);
-    color: var(--fg);
-  }
+  .tb-btn:hover { background: var(--hermes-white-20); color: var(--fg); }
 
   .tb-sep {
     width: 1px;
@@ -226,9 +330,7 @@ import Layout from '../../layouts/Layout.astro';
     margin-left: 0.5rem;
   }
 
-  .editor-textarea-wrapper {
-    margin-top: 0.5rem;
-  }
+  .editor-textarea-wrapper { margin-top: 0.5rem; }
 
   .editor-textarea-wrapper textarea {
     width: 100%;
@@ -243,11 +345,7 @@ import Layout from '../../layouts/Layout.astro';
     resize: vertical;
     outline: none;
   }
-
-  .editor-textarea-wrapper textarea::placeholder {
-    color: var(--fg-secondary);
-    opacity: 0.4;
-  }
+  .editor-textarea-wrapper textarea::placeholder { color: var(--fg-secondary); opacity: 0.4; }
 
   .preview {
     min-height: 400px;
@@ -257,11 +355,184 @@ import Layout from '../../layouts/Layout.astro';
     line-height: 1.8;
     overflow-y: auto;
   }
+  .preview.hidden { display: none; }
 
-  .preview.hidden {
-    display: none;
+  /* Admin panel */
+  .admin-panel { padding: 0; }
+
+  .post-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
   }
 
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line-divider);
+    border: 1px solid var(--line-divider);
+  }
+
+  .post-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .post-item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .post-item-title {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 1.05rem;
+    color: var(--fg);
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .post-item-title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .post-item-title a:hover {
+    text-decoration: underline;
+  }
+
+  .post-item-meta {
+    font-size: 0.75rem;
+    color: var(--fg-secondary);
+    letter-spacing: 0.05em;
+  }
+
+  .post-item-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .post-item-actions .btn-secondary {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
+  }
+
+  /* Files tab */
+  .files-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 1rem;
+  }
+
+  .file-upload-area {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .upload-progress {
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--fg-secondary);
+  }
+  .upload-progress.hidden { display: none; }
+
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line-divider);
+    border: 1px solid var(--line-divider);
+    margin-bottom: 1rem;
+  }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .file-item-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .file-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-secondary);
+  }
+
+  .file-name {
+    font-size: 0.85rem;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-name a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .file-name a:hover { text-decoration: underline; }
+
+  .file-size {
+    font-size: 0.72rem;
+    color: var(--fg-secondary);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .file-item-actions {
+    display: flex;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .file-item-actions .btn-secondary,
+  .file-item-actions .btn-danger {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.65rem;
+  }
+
+  .file-password-area {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .file-pw-input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-divider);
+    background: transparent;
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 0.85rem;
+    outline: none;
+    max-width: 260px;
+  }
+  .file-pw-input:focus { border-color: var(--fg); }
+  .file-pw-input::placeholder { color: var(--fg-secondary); }
+
+  /* Modal */
   .modal {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -270,7 +541,6 @@ import Layout from '../../layouts/Layout.astro';
     align-items: center;
     justify-content: center;
   }
-
   .modal.hidden { display: none; }
 
   .modal-backdrop {
@@ -293,11 +563,7 @@ import Layout from '../../layouts/Layout.astro';
     justify-content: space-between;
     margin-bottom: 1rem;
   }
-
-  .modal-header h3 {
-    margin: 0;
-    color: var(--hermes-frame);
-  }
+  .modal-header h3 { margin: 0; color: var(--hermes-frame); }
 
   .modal-close {
     background: none;
@@ -308,18 +574,11 @@ import Layout from '../../layouts/Layout.astro';
     padding: 0;
     line-height: 1;
   }
+  .modal-close:hover { color: var(--hermes-primary); }
 
-  .modal-close:hover {
-    color: var(--hermes-primary);
-  }
+  .modal-body { margin-bottom: 1rem; }
 
-  .modal-body {
-    margin-bottom: 1rem;
-  }
-
-  .field {
-    margin-bottom: 0.75rem;
-  }
+  .field { margin-bottom: 0.75rem; }
 
   .field label {
     display: block;
@@ -339,10 +598,7 @@ import Layout from '../../layouts/Layout.astro';
     font-size: 1rem;
     outline: none;
   }
-
-  .field input[type="password"]:focus {
-    border-color: var(--hermes-primary);
-  }
+  .field input[type="password"]:focus { border-color: var(--hermes-primary); }
 
   .modal-footer {
     display: flex;
@@ -361,16 +617,12 @@ import Layout from '../../layouts/Layout.astro';
     color: var(--hermes-white);
     border-color: var(--hermes-primary);
   }
-
-  .modal-footer .btn-primary:hover {
-    background: var(--hermes-frame);
-  }
+  .modal-footer .btn-primary:hover { background: var(--hermes-frame); }
 
   .modal-footer .btn-secondary {
     border-color: var(--hermes-grey-100);
     color: var(--hermes-grey-500);
   }
-
   .modal-footer .btn-secondary:hover {
     border-color: var(--hermes-primary);
     color: var(--hermes-primary);
@@ -381,55 +633,95 @@ import Layout from '../../layouts/Layout.astro';
     font-size: 0.85rem;
     margin-top: 0.5rem;
   }
-
-  .msg-error {
-    color: #d32f2f;
-    background: #fdecea;
-  }
-
-  .msg-success {
-    color: #2e7d32;
-    background: #e8f5e9;
-  }
-
+  .msg-error { color: #d32f2f; background: #fdecea; }
+  .msg-success { color: #2e7d32; background: #e8f5e9; }
   .msg.hidden { display: none; }
-
   .msg-success a {
     color: var(--hermes-primary);
     font-weight: 600;
   }
+
+  .hidden { display: none !important; }
 
   @media (max-width: 640px) {
     .admin-header {
       flex-direction: column;
       align-items: flex-start;
     }
-    .title-input {
-      font-size: 2rem;
-      line-height: 1.2;
-    }
+    .title-input { font-size: 2rem; line-height: 1.2; }
+    .post-item { flex-direction: column; align-items: flex-start; }
+    .post-item-actions { align-self: flex-end; }
+    .file-item { flex-direction: column; align-items: flex-start; }
+    .file-item-actions { align-self: flex-end; }
+    .files-header { flex-direction: column; align-items: flex-start; }
+    .file-password-area { flex-direction: column; align-items: stretch; }
+    .file-pw-input { max-width: none; }
   }
 </style>
 
 <script>
+  // ── DOM refs ──
   const editor = document.getElementById('editor');
   const titleInput = document.getElementById('titleInput');
   const slugInput = document.getElementById('slugInput');
+  const editSlug = document.getElementById('editSlug');
   const previewBtn = document.getElementById('previewBtn');
   const publishBtn = document.getElementById('publishBtn');
+  const editorTitle = document.getElementById('editorTitle');
   const imageUploadBtn = document.getElementById('imageUploadBtn');
   const imageInput = document.getElementById('imageInput');
+  const fileUploadBtn = document.getElementById('fileUploadBtn');
+  const fileInput = document.getElementById('fileInput');
   const uploadStatus = document.getElementById('uploadStatus');
   const editorPreview = document.getElementById('editorPreview');
   const publishModal = document.getElementById('publishModal');
   const modalClose = document.getElementById('modalClose');
   const modalCancel = document.getElementById('modalCancel');
+  const modalTitle = document.getElementById('modalTitle');
   const confirmPublish = document.getElementById('confirmPublish');
   const passwordInput = document.getElementById('passwordInput');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
   const publishError = document.getElementById('publishError');
   const publishSuccess = document.getElementById('publishSuccess');
 
-  // Toolbar
+  // Delete modal
+  const deleteModal = document.getElementById('deleteModal');
+  const deleteModalClose = document.getElementById('deleteModalClose');
+  const deleteCancel = document.getElementById('deleteCancel');
+  const confirmDelete = document.getElementById('confirmDelete');
+  const deletePasswordInput = document.getElementById('deletePasswordInput');
+  const deleteConfirmText = document.getElementById('deleteConfirmText');
+  const deleteError = document.getElementById('deleteError');
+
+  // Posts tab
+  const postList = document.getElementById('postList');
+  const postCount = document.getElementById('postCount');
+
+  // Files tab
+  const fileList = document.getElementById('fileList');
+  const fileUploadMainBtn = document.getElementById('fileUploadMainBtn');
+  const fileInputMain = document.getElementById('fileInputMain');
+  const filesPassword = document.getElementById('filesPassword');
+  const refreshFilesBtn = document.getElementById('refreshFilesBtn');
+  const uploadProgress = document.getElementById('uploadProgress');
+
+  let editingSlug = '';
+  let deleteTargetSlug = '';
+  let deleteTargetTitle = '';
+
+  // ── Tab switching ──
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'posts') loadPosts();
+      if (btn.dataset.tab === 'files') loadFiles();
+    });
+  });
+
+  // ── Toolbar ──
   document.querySelectorAll('.tb-btn[data-wrap]').forEach(btn => {
     btn.addEventListener('click', () => {
       const w = btn.dataset.wrap;
@@ -452,20 +744,27 @@ import Layout from '../../layouts/Layout.astro';
     });
   });
 
+  // ── Image upload (drag/drop + button) ──
   imageUploadBtn.addEventListener('click', () => imageInput.click());
 
   editor.addEventListener('dragover', e => { e.preventDefault(); });
   editor.addEventListener('drop', e => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) uploadImage(file);
+    if (file && file.type.startsWith('image/')) uploadFile(file, 'image');
   });
 
   imageInput.addEventListener('change', () => {
-    if (imageInput.files[0]) { uploadImage(imageInput.files[0]); imageInput.value = ''; }
+    if (imageInput.files[0]) { uploadFile(imageInput.files[0], 'image'); imageInput.value = ''; }
   });
 
-  async function uploadImage(file) {
+  // ── General file upload (for editor attachment) ──
+  fileUploadBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) { uploadFile(fileInput.files[0], 'file'); fileInput.value = ''; }
+  });
+
+  async function uploadFile(file, type) {
     uploadStatus.textContent = 'Uploading...';
     const fd = new FormData();
     fd.append('file', file);
@@ -473,10 +772,15 @@ import Layout from '../../layouts/Layout.astro';
       const r = await fetch('/api/upload', { method: 'POST', body: fd });
       const d = await r.json();
       if (d.url) {
-        const md = `![${file.name}](${d.url})`;
+        let tag;
+        if (type === 'image') {
+          tag = `![${file.name}](${d.url})`;
+        } else {
+          tag = `[${file.name}](${d.url})`;
+        }
         const s = editor.selectionStart;
-        editor.value = editor.value.slice(0, s) + md + editor.value.slice(s);
-        editor.selectionStart = s + md.length;
+        editor.value = editor.value.slice(0, s) + tag + editor.value.slice(s);
+        editor.selectionStart = s + tag.length;
         uploadStatus.textContent = '✓ Inserted';
       } else {
         uploadStatus.textContent = '✗ Failed';
@@ -485,7 +789,7 @@ import Layout from '../../layouts/Layout.astro';
     setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
   }
 
-  // Preview
+  // ── Preview ──
   let previewMode = false;
   previewBtn.addEventListener('click', () => {
     previewMode = !previewMode;
@@ -503,6 +807,7 @@ import Layout from '../../layouts/Layout.astro';
         .replace(/^- (.+)/gm, '<li>$1</li>')
         .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
         .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
         .replace(/^---$/gm, '<hr>')
         .replace(/\n\n/g, '</p><p>') + '</p>';
     } else {
@@ -512,12 +817,16 @@ import Layout from '../../layouts/Layout.astro';
     }
   });
 
-  // Publish
+  // ── Publish / Update ──
+  cancelEditBtn.addEventListener('click', cancelEdit);
+
   publishBtn.addEventListener('click', () => {
     if (!titleInput.value.trim()) return titleInput.focus();
     passwordInput.value = '';
     publishError.classList.add('hidden');
     publishSuccess.classList.add('hidden');
+    modalTitle.textContent = editingSlug ? 'Confirm update' : 'Confirm publish';
+    confirmPublish.textContent = editingSlug ? 'UPDATE' : 'CONFIRM';
     publishModal.classList.remove('hidden');
     passwordInput.focus();
   });
@@ -535,23 +844,30 @@ import Layout from '../../layouts/Layout.astro';
       return;
     }
     confirmPublish.disabled = true;
-    confirmPublish.textContent = 'PUBLISHING...';
+    confirmPublish.textContent = editingSlug ? 'UPDATING...' : 'PUBLISHING...';
     publishError.classList.add('hidden');
     publishSuccess.classList.add('hidden');
     try {
+      const method = editingSlug ? 'PUT' : 'POST';
+      const body = {
+        title: titleInput.value.trim(),
+        content: editor.value,
+        password: pw,
+      };
+      if (editingSlug) {
+        body.slug = editingSlug;
+      } else {
+        body.slug = slugInput.value.trim() || undefined;
+      }
+
       const r = await fetch('/api/post', {
-        method: 'POST',
+        method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: titleInput.value.trim(),
-          content: editor.value,
-          slug: slugInput.value.trim() || undefined,
-          password: pw,
-        }),
+        body: JSON.stringify(body),
       });
       const d = await r.json();
       if (d.url) {
-        publishSuccess.innerHTML = `Published! <a href="${d.url}" target="_blank">View →</a>`;
+        publishSuccess.innerHTML = `${editingSlug ? 'Updated' : 'Published'}! <a href="${d.url}" target="_blank">View →</a>`;
         publishSuccess.classList.remove('hidden');
       } else {
         publishError.textContent = d.error || 'Failed';
@@ -562,10 +878,233 @@ import Layout from '../../layouts/Layout.astro';
       publishError.classList.remove('hidden');
     }
     confirmPublish.disabled = false;
-    confirmPublish.textContent = 'CONFIRM';
+    confirmPublish.textContent = editingSlug ? 'UPDATE' : 'CONFIRM';
   });
 
   passwordInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') confirmPublish.click();
   });
+
+  // ── Load posts for management ──
+  async function loadPosts() {
+    postList.innerHTML = '<p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">Loading...</p>';
+    try {
+      const r = await fetch('/api/post');
+      const posts = await r.json();
+      if (!posts || posts.length === 0) {
+        postList.innerHTML = '<p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">No posts yet.</p>';
+        postCount.textContent = '0 posts';
+        return;
+      }
+      postCount.textContent = `${posts.length} posts`;
+      postList.innerHTML = posts.map(p => `
+        <div class="post-item surface-white">
+          <div class="post-item-info">
+            <div class="post-item-title">
+              <a href="/blog/${p.slug}/" target="_blank">${escHtml(p.title)}</a>
+            </div>
+            <div class="post-item-meta">${p.date} · ${p.preview ? escHtml(p.preview).slice(0, 60) : ''}</div>
+          </div>
+          <div class="post-item-actions">
+            <button class="btn-secondary text-caption-mono" onclick="editPost('${p.slug}')">EDIT</button>
+            <button class="btn-danger" onclick="confirmDeletePost('${p.slug}', '${escHtml(p.title).replace(/'/g, "\\'")}')">DELETE</button>
+          </div>
+        </div>
+      `).join('');
+    } catch {
+      postList.innerHTML = '<p class="text-caption" style="color: #ef5350; padding: 2rem 0; text-align: center;">Failed to load posts.</p>';
+    }
+  }
+
+  // ── Edit post ──
+  window.editPost = async function(slug) {
+    try {
+      const r = await fetch(`/api/post?slug=${slug}`);
+      const post = await r.json();
+      if (post.error) { alert(post.error); return; }
+
+      titleInput.value = post.title || '';
+      slugInput.value = slug;
+      editor.value = post.content || '';
+      editingSlug = slug;
+      editorTitle.textContent = 'EDIT';
+      publishBtn.textContent = 'UPDATE';
+      cancelEditBtn.classList.remove('hidden');
+
+      // Switch to write tab
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('[data-tab="write"]').classList.add('active');
+      document.getElementById('tab-write').classList.add('active');
+    } catch {
+      alert('Failed to load post');
+    }
+  };
+
+  // ── Delete post ──
+  window.confirmDeletePost = function(slug, title) {
+    deleteTargetSlug = slug;
+    deleteTargetTitle = title;
+    deletePasswordInput.value = '';
+    deleteError.classList.add('hidden');
+    deleteConfirmText.textContent = `Delete "${title}"? This cannot be undone.`;
+    deleteModal.classList.remove('hidden');
+    deletePasswordInput.focus();
+  };
+
+  function closeDeleteModal() { deleteModal.classList.add('hidden'); }
+  deleteModalClose.addEventListener('click', closeDeleteModal);
+  deleteCancel.addEventListener('click', closeDeleteModal);
+  deleteModal.querySelector('.modal-backdrop').addEventListener('click', closeDeleteModal);
+
+  confirmDelete.addEventListener('click', async () => {
+    const pw = deletePasswordInput.value.trim();
+    if (!pw) {
+      deleteError.textContent = 'Enter password';
+      deleteError.classList.remove('hidden');
+      return;
+    }
+    confirmDelete.disabled = true;
+    confirmDelete.textContent = 'DELETING...';
+    deleteError.classList.add('hidden');
+    try {
+      const r = await fetch('/api/post', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: deleteTargetSlug, password: pw }),
+      });
+      const d = await r.json();
+      if (d.success) {
+        closeDeleteModal();
+        loadPosts();
+      } else {
+        deleteError.textContent = d.error || 'Failed';
+        deleteError.classList.remove('hidden');
+      }
+    } catch {
+      deleteError.textContent = 'Network error';
+      deleteError.classList.remove('hidden');
+    }
+    confirmDelete.disabled = false;
+    confirmDelete.textContent = 'DELETE';
+  });
+
+  deletePasswordInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') confirmDelete.click();
+  });
+
+  // ── Auto-load post from URL param ──
+  const urlParams = new URLSearchParams(window.location.search);
+  const editParam = urlParams.get('edit');
+  if (editParam) {
+    setTimeout(() => window.editPost(editParam), 300);
+  }
+
+  // ── Cancel edit ──
+  function cancelEdit() {
+    titleInput.value = '';
+    slugInput.value = '';
+    editor.value = '';
+    editingSlug = '';
+    editorTitle.textContent = 'WRITE';
+    publishBtn.textContent = 'PUBLISH';
+    cancelEditBtn.classList.add('hidden');
+  }
+
+  // ── Files management ──
+  async function loadFiles() {
+    const pw = filesPassword.value.trim();
+    if (!pw) {
+      fileList.innerHTML = '<p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">Enter password and click REFRESH.</p>';
+      return;
+    }
+    fileList.innerHTML = '<p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">Loading...</p>';
+    try {
+      const r = await fetch(`/api/files?password=${encodeURIComponent(pw)}`);
+      const files = await r.json();
+      if (!Array.isArray(files)) {
+        fileList.innerHTML = `<p class="text-caption" style="color: #ef5350; padding: 2rem 0; text-align: center;">${files.error || 'Failed to load files'}</p>`;
+        return;
+      }
+      if (files.length === 0) {
+        fileList.innerHTML = '<p class="text-caption" style="color: var(--fg-secondary); padding: 2rem 0; text-align: center;">No files uploaded yet.</p>';
+        return;
+      }
+      fileList.innerHTML = files.map(f => `
+        <div class="file-item surface-white">
+          <div class="file-item-info">
+            <span class="file-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </span>
+            <span class="file-name"><a href="${f.url}" target="_blank">${escHtml(f.name)}</a></span>
+            <span class="file-size">${f.sizeFormatted}</span>
+          </div>
+          <div class="file-item-actions">
+            <a href="${f.url}" download class="btn-secondary text-caption-mono" style="text-decoration: none;">DL</a>
+            <button class="btn-danger" onclick="deleteFile('${f.name}')">DEL</button>
+          </div>
+        </div>
+      `).join('');
+    } catch {
+      fileList.innerHTML = '<p class="text-caption" style="color: #ef5350; padding: 2rem 0; text-align: center;">Failed to load files.</p>';
+    }
+  }
+
+  window.deleteFile = async function(name) {
+    const pw = filesPassword.value.trim();
+    if (!pw) return;
+    if (!confirm(`Delete "${name}"?`)) return;
+    try {
+      const r = await fetch('/api/files', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, password: pw }),
+      });
+      const d = await r.json();
+      if (d.success) loadFiles();
+      else alert(d.error || 'Failed');
+    } catch {
+      alert('Network error');
+    }
+  };
+
+  // Upload file via Files tab
+  fileUploadMainBtn.addEventListener('click', () => fileInputMain.click());
+  fileInputMain.addEventListener('change', async () => {
+    const file = fileInputMain.files[0];
+    if (!file) return;
+    const pw = filesPassword.value.trim();
+    if (!pw) { alert('Enter password first'); return; }
+
+    uploadProgress.classList.remove('hidden');
+    uploadProgress.textContent = `Uploading ${file.name}...`;
+
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('password', pw);
+
+    try {
+      const r = await fetch('/api/files', { method: 'POST', body: fd });
+      const d = await r.json();
+      uploadProgress.textContent = d.url ? `✓ ${file.name} uploaded` : `✗ ${d.error || 'Failed'}`;
+      if (d.url) loadFiles();
+    } catch {
+      uploadProgress.textContent = '✗ Upload error';
+    }
+    fileInputMain.value = '';
+    setTimeout(() => { uploadProgress.classList.add('hidden'); }, 3000);
+  });
+
+  refreshFilesBtn.addEventListener('click', loadFiles);
+  filesPassword.addEventListener('keydown', e => {
+    if (e.key === 'Enter') loadFiles();
+  });
+
+  // ── Helpers ──
+  function escHtml(s) {
+    if (!s) return '';
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 </script>
