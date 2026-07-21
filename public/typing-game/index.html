@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeMaster — 打字练习</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f14;
+    --bg-card: #181820;
+    --bg-surface: #20202e;
+    --border: #2a2a3e;
+    --text: #e4e4ef;
+    --text-dim: #8888a0;
+    --text-muted: #5c5c78;
+    --primary: #6c5ce7;
+    --primary-glow: rgba(108, 92, 231, 0.3);
+    --correct: #00e676;
+    --correct-glow: rgba(0, 230, 118, 0.3);
+    --incorrect: #ff5252;
+    --incorrect-glow: rgba(255, 82, 82, 0.3);
+    --caret: #6c5ce7;
+    --current-bg: rgba(108, 92, 231, 0.12);
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(108, 92, 231, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(0, 230, 118, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(255, 82, 82, 0.03) 0%, transparent 50%);
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ===== Header ===== */
+  .header {
+    width: 100%;
+    max-width: 880px;
+    padding: 36px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo span { color: var(--text-dim); -webkit-text-fill-color: var(--text-dim); font-weight: 300; }
+  .header-right { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-sans);
+  }
+  .btn:hover { border-color: var(--primary); color: var(--text); background: rgba(108, 92, 231, 0.08); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: #7c6ff0; border-color: #7c6ff0; color: #fff; }
+  .btn-icon { padding: 8px 10px; display: flex; align-items: center; gap: 6px; }
+
+  /* ===== Stats Bar ===== */
+  .stats-bar {
+    width: 100%;
+    max-width: 880px;
+    padding: 20px 24px 0;
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    transition: color 0.3s;
+    min-width: 60px;
+    text-align: center;
+  }
+  .stat-value.pulse { animation: statPulse 0.3s ease; }
+  @keyframes statPulse { 50% { transform: scale(1.15); } }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+  /* ===== Progress Bar ===== */
+  .progress-wrap {
+    width: 100%;
+    max-width: 880px;
+    padding: 16px 24px 0;
+  }
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: var(--bg-surface);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), #a29bfe);
+    border-radius: 2px;
+    transition: width 0.15s ease;
+  }
+
+  /* ===== Text Display ===== */
+  .text-container {
+    width: 100%;
+    max-width: 880px;
+    padding: 28px 24px 0;
+  }
+  .text-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .text-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.3;
+  }
+
+  .text-display {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    word-break: break-word;
+    position: relative;
+    min-height: 3.6em;
+    user-select: none;
+    cursor: text;
+  }
+  .text-display .char {
+    position: relative;
+    transition: color 0.1s;
+    border-radius: 2px;
+  }
+  .text-display .char.correct {
+    color: var(--correct);
+  }
+  .text-display .char.incorrect {
+    color: var(--incorrect);
+    text-decoration: underline;
+    text-decoration-color: var(--incorrect);
+  }
+  .text-display .char.current {
+    background: var(--current-bg);
+    border-radius: 3px;
+  }
+  .text-display .char.current::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 100%;
+    height: 2.5px;
+    background: var(--caret);
+    border-radius: 1px;
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ===== Char Hit Effect ===== */
+  .char-hit {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    width: 6px; height: 6px;
+    animation: charHitAnim 0.45s ease-out forwards;
+    z-index: 100;
+  }
+  @keyframes charHitAnim {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(4); opacity: 0; }
+  }
+
+  /* ===== Particle ===== */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    z-index: 99;
+    animation: particleFly 0.7s ease-out forwards;
+  }
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+  }
+
+  /* ===== Cursor Glow ===== */
+  .cursor-glow {
+    position: fixed;
+    pointer-events: none;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    z-index: -1;
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+
+  /* ===== Result Overlay ===== */
+  .result-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 20, 0.85);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .result-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 56px;
+    max-width: 520px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .result-overlay.show .result-card {
+    transform: scale(1) translateY(0);
+  }
+  .result-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .result-subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .result-item {
+    background: var(--bg-surface);
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+  .result-item .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .result-item .value {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .result-item .value.good { color: var(--correct); }
+  .result-item .value.ok { color: var(--primary); }
+  .result-item .value.bad { color: var(--incorrect); }
+  .result-item .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  .result-grade {
+    font-size: 64px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .result-actions { display: flex; gap: 12px; justify-content: center; }
+
+  /* ===== Footer / Tip ===== */
+  .footer-tip {
+    width: 100%;
+    max-width: 880px;
+    padding: 16px 24px 40px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .footer-tip kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== Shake ===== */
+  .shake { animation: shake 0.12s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* ===== Combo ===== */
+  .combo-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+    pointer-events: none;
+    z-index: 50;
+    animation: comboAnim 0.8s ease-out forwards;
+    text-shadow: 0 0 20px var(--primary-glow);
+  }
+  @keyframes comboAnim {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+    50% { opacity: 1; transform: translate(-50%, -60%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+  }
+
+  /* ===== Keyboard ===== */
+  .keyboard-wrap {
+    width: 100%;
+    max-width: 880px;
+    padding: 20px 24px 0;
+  }
+  .keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+  }
+  .kb-row {
+    display: flex;
+    gap: 4px;
+  }
+  .kb-key {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: all 0.08s ease;
+    cursor: default;
+  }
+  .kb-key.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--primary-glow);
+  }
+  .kb-key.correct-key {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--correct-glow);
+  }
+  .kb-key.incorrect-key {
+    background: var(--incorrect);
+    border-color: var(--incorrect);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--incorrect-glow);
+  }
+  .kb-key.space { width: 220px; font-size: 11px; letter-spacing: 1px; }
+  .kb-key.wide { width: 60px; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .text-card { padding: 20px 18px; }
+    .text-display { font-size: 16px; line-height: 1.7; }
+    .stats-bar { gap: 12px; }
+    .stat-value { font-size: 22px; min-width: 44px; }
+    .header { padding-top: 24px; }
+    .keyboard-wrap { display: none; }
+    .result-card { padding: 32px 24px; }
+    .result-item .value { font-size: 20px; }
+  }
+
+  /* ===== Error ripple ===== */
+  .error-ripple {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 2px solid var(--incorrect);
+    animation: rippleOut 0.5s ease-out forwards;
+    z-index: 98;
+  }
+  @keyframes rippleOut {
+    0% { transform: scale(0); opacity: 0.8; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* ===== Hidden textarea for IME ===== */
+  .hidden-input {
+    position: absolute;
+    width: 2px;
+    height: 1.4em;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    color: transparent;
+    caret-color: transparent;
+    overflow: hidden;
+    pointer-events: auto;
+    z-index: 5;
+    font-family: var(--font-mono);
+    font-size: inherit;
+    opacity: 0.01;
+  }
+  .text-display { position: relative; }
+
+  /* ===== IME Composition hint ===== */
+  .composition-bar {
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--primary);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.15s;
+    opacity: 0;
+  }
+  .composition-bar.active {
+    opacity: 1;
+  }
+  .composition-bar .comp-caret {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: var(--primary);
+    margin-left: 2px;
+    animation: blink 0.8s step-end infinite;
+  }
+
+  /* ===== Timer mode toggle ===== */
+  .mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-surface);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .mode-tab {
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .mode-tab:hover:not(.active) { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Type<span>Master</span></div>
+  <div class="header-right">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="time15">15s</button>
+      <button class="mode-tab" data-mode="time30">30s</button>
+      <button class="mode-tab" data-mode="time60">60s</button>
+      <button class="mode-tab" data-mode="time120">120s</button>
+      <button class="mode-tab" data-mode="time300">5min</button>
+    </div>
+    <div class="mode-tabs" id="langTabs">
+      <button class="mode-tab active" data-lang="zh">中文</button>
+      <button class="mode-tab" data-lang="en">English</button>
+    </div>
+    <button class="btn btn-icon" id="resetBtn" title="重开">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      重来
+    </button>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-item">
+    <div class="stat-value" id="statWpm">0</div>
+    <div class="stat-label">WPM</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="statAccuracy">100%</div>
+    <div class="stat-label">准确率</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="statChars">0/0</div>
+    <div class="stat-label">字符</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="statTimer">15</div>
+    <div class="stat-label">倒计时</div>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <div class="stat-value" id="statCombo">0</div>
+    <div class="stat-label">连击</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="text-container">
+  <div class="text-card">
+    <div class="text-display" id="textDisplay">
+      <div id="textChars"></div>
+      <textarea class="hidden-input" id="hiddenInput" autofocus></textarea>
+    </div>
+    <div class="composition-bar" id="compositionBar"><span></span><span class="comp-caret"></span></div>
+  </div>
+</div>
+
+<div class="keyboard-wrap" id="keyboardWrap">
+  <div class="keyboard" id="keyboard"></div>
+</div>
+
+<div class="footer-tip">
+  按下 <kbd>Tab</kbd> 聚焦 · <kbd>Esc</kbd> 重新开始 · 现在就开始打字吧！
+</div>
+
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-grade" id="resultGrade">S</div>
+    <div class="result-title" id="resultTitle">太棒了！</div>
+    <div class="result-subtitle" id="resultSubtitle">你的打字水平令人印象深刻</div>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="label">WPM</div>
+        <div class="value good" id="resultWpm">0</div>
+      </div>
+      <div class="result-item">
+        <div class="label">准确率</div>
+        <div class="value good" id="resultAccuracy">0%</div>
+      </div>
+      <div class="result-item">
+        <div class="label">正确 / 错误</div>
+        <div class="value" id="resultCorrect">0 / 0</div>
+      </div>
+      <div class="result-item">
+        <div class="label">连击</div>
+        <div class="value" id="resultCombo">0</div>
+      </div>
+      <div class="result-item" style="grid-column: 1/-1;">
+        <div class="label">用时</div>
+        <div class="value" id="resultTime">0s</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-primary" id="resultRetryBtn">再来一次</button>
+      <button class="btn" id="resultNewBtn">换一篇文章</button>
+    </div>
+  </div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<script>
+// ==================== Texts ====================
+const TEXTS_ZH = [
+  `大海的波浪轻轻拍打着沙滩，带来咸湿的海风。远处的海鸥在天空中自由翱翔，它们的叫声和海浪声交织在一起，奏响了一曲自然的交响乐。沙滩上散落着各色的贝壳，在阳光下闪烁着晶莹的光芒。`,
+  `编程是一门艺术，也是一门科学。每一行代码都承载着思考的痕迹，每一个算法都蕴含着智慧的结晶。当你沉浸在其中时，时间仿佛静止，只有键盘的敲击声在房间里回荡。`,
+  `生活就像一杯咖啡，有苦也有甜。关键不在于咖啡本身，而在于你如何去品味它。加入一些耐心，撒一点热情，你会发现即使是最苦涩的日子，也能品尝出独特的香醇。`,
+  `科技的发展日新月异，人工智能正在改变我们的生活方式。从智能手机到自动驾驶，从语音助手到智能家居，技术的进步让曾经只存在于科幻电影中的场景变成了现实。`,
+  `春天来了，万物复苏。河边的柳树抽出了嫩绿的新芽，桃花杏花梨花竞相开放，把大地装点得五彩缤纷。蝴蝶在花丛中翩翩起舞，蜜蜂忙碌地采着花蜜。`,
+  `在浩瀚的宇宙中，地球是一颗美丽的蓝色星球。它孕育了无数生命，从微小的细菌到庞大的鲸鱼，从深海到高山，生命以各种形式存在于这个星球的每一个角落。`,
+  `梦想是一种奇妙的东西，它看不见摸不着，却能在黑暗中为我们指引方向。追逐梦想的路途或许充满艰辛，但正是这些挑战让旅程变得有意义。不要害怕失败，因为每一次跌倒都是为了更好地站起来。`,
+  `读书是一种享受，也是一种修行。一本好书就像一位智者，能带我们穿越时空，与古今中外的思想家对话。在字里行间，我们不仅能获得知识，更能找到内心的平静和力量。`,
+  `音乐是心灵的语言，它不需要翻译就能直达人心。一段优美的旋律可以让人忘记烦恼，一首动人的歌曲可以唤起深藏的记忆。无论你身处何方，音乐都是最好的陪伴。`,
+  `秋天的枫叶红得像火，一片片飘落下来，铺成了一条金色的小路。走在上面，脚下发出沙沙的声响，像是秋天在低声细语。空气中弥漫着桂花的香气，让人心旷神怡。`,
+  `人生如逆旅，我亦是行人。行到水穷处，坐看云起时。采菊东篱下，悠然见南山。大鹏一日同风起，扶摇直上九万里。长风破浪会有时，直挂云帆济沧海。`,
+  `站在山顶上远眺，连绵起伏的山脉在云雾中若隐若现。阳光穿过云层洒下金色的光芒，整个世界仿佛被镀上了一层温暖的颜色。这一刻，所有的疲惫都烟消云散了。`,
+  `当你真正热爱一件事情的时候，就不会觉得辛苦。因为每一次的付出都让你离梦想更近一步，每一滴汗水都在浇灌着未来的果实。坚持下去，时间会给你最好的答案。`,
+  `月色如水，静静地洒在窗台上。远处传来几声虫鸣，像是夜的低语。一杯清茶，一本书，便是最好的时光。在这喧嚣的世界里，难得有这样宁静的时刻。`,
+  `成功的路上并不拥挤，因为坚持下来的人不多。每一个看似不起眼的日常努力，都在为未来的爆发积蓄力量。不要高估一年的变化，也不要低估十年的坚持。`,
+];
+
+const TEXTS_EN = [
+  `Hard work beats talent when talent doesn't work hard. Success is not final, failure is not fatal: it is the courage to continue that counts. Every expert was once a beginner, and every master was once a disaster.`,
+  `The only way to do great work is to love what you do. If you haven't found it yet, keep looking. Don't settle. As with all matters of the heart, you'll know when you find it. Stay hungry, stay foolish.`,
+  `In the middle of difficulty lies opportunity. Your time is limited, so don't waste it living someone else's life. Have the courage to follow your heart and intuition. They somehow already know what you truly want to become.`,
+  `The future belongs to those who believe in the beauty of their dreams. It does not matter how slowly you go as long as you do not stop. The secret of getting ahead is getting started. Start where you are. Use what you have. Do what you can.`,
+  `Life is what happens when you're busy making other plans. The best time to plant a tree was twenty years ago. The second best time is now. In three words I can sum up everything I've learned about life: it goes on.`,
+  `Imagination is more important than knowledge. Knowledge is limited, but imagination encircles the world. Logic will get you from A to B, but imagination will take you everywhere.`,
+  `The mind is not a vessel to be filled but a fire to be kindled. Education is not the learning of facts but the training of the mind to think. Learn from yesterday, live for today, hope for tomorrow.`,
+  `Courage is not the absence of fear but the triumph over it. The brave man is not he who does not feel afraid but he who conquers that fear. Only those who dare to fail greatly can ever achieve greatly.`,
+  `The greatest glory in living lies not in never falling but in rising every time we fall. What lies behind us and what lies before us are tiny matters compared to what lies within us.`,
+  `Twenty years from now you will be more disappointed by the things you did not do than by the ones you did. So throw off the bowlines, sail away from the safe harbor, catch the trade winds in your sails. Explore. Dream. Discover.`,
+  `The best and most beautiful things in the world cannot be seen or even touched, they must be felt with the heart. The true sign of intelligence is not knowledge but imagination.`,
+  `In the end we will remember not the words of our enemies but the silence of our friends. Darkness cannot drive out darkness, only light can do that. Hate cannot drive out hate, only love can do that.`,
+  `It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change. The measure of intelligence is the ability to change. Adapt or perish.`,
+  `To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment. The only person you are destined to become is the person you decide to be.`,
+  `The two most important days in your life are the day you are born and the day you find out why. Your work is going to fill a large part of your life, and the only way to be truly satisfied is to do what you believe is great work.`,
+];
+
+// ==================== State ====================
+let state = {
+  text: '',
+  chars: [],
+  index: 0,
+  correct: 0,
+  incorrect: 0,
+  typed: 0,
+  combo: 0,
+  maxCombo: 0,
+  isRunning: false,
+  isFinished: false,
+  startTime: 0,
+  elapsed: 0,
+  timerMode: 15,
+  timerRemaining: 15,
+  language: 'zh',
+  history: [],
+};
+
+let animFrame = null;
+let timerInterval = null;
+
+// ==================== DOM refs ====================
+const $ = id => document.getElementById(id);
+const display = $('textDisplay');
+const input = $('hiddenInput');
+const wpmEl = $('statWpm');
+const accEl = $('statAccuracy');
+const charsEl = $('statChars');
+const timerEl = $('statTimer');
+const comboEl = $('statCombo');
+const progressFill = $('progressFill');
+const keyboard = $('keyboard');
+const resultOverlay = $('resultOverlay');
+const cursorGlow = $('cursorGlow');
+
+// ==================== Keyboard layout ====================
+const KEY_ROWS = [
+  ['`','1','2','3','4','5','6','7','8','9','0','-','='],
+  ['q','w','e','r','t','y','u','i','o','p','[',']','\\'],
+  ['a','s','d','f','g','h','j','k','l',';',"'"],
+  ['z','x','c','v','b','n','m',',','.','/'],
+];
+
+const KEY_SHIFT = {
+  '`':'~','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+',
+  '[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?',
+};
+
+const KEY_MAP = {};
+for (const row of KEY_ROWS) for (const k of row) KEY_MAP[k] = true;
+KEY_MAP[' '] = true;
+
+function buildKeyboard() {
+  keyboard.innerHTML = '';
+  for (const row of KEY_ROWS) {
+    const div = document.createElement('div');
+    div.className = 'kb-row';
+    for (const k of row) {
+      const el = document.createElement('div');
+      el.className = 'kb-key';
+      el.dataset.key = k;
+      el.textContent = k;
+      div.appendChild(el);
+    }
+    keyboard.appendChild(div);
+  }
+  // spacebar row
+  const spaceRow = document.createElement('div');
+  spaceRow.className = 'kb-row';
+  const space = document.createElement('div');
+  space.className = 'kb-key space';
+  space.dataset.key = ' ';
+  space.textContent = 'SPACE';
+  spaceRow.appendChild(space);
+  keyboard.appendChild(spaceRow);
+}
+buildKeyboard();
+
+function getKeyEl(k) {
+  const lower = k.toLowerCase();
+  return keyboard.querySelector(`[data-key="${lower}"]`) || keyboard.querySelector(`[data-key="${k}"]`);
+}
+
+function keyFlash(k, type) {
+  const el = getKeyEl(k);
+  if (!el) return;
+  const cls = type === 'correct' ? 'correct-key' : 'incorrect-key';
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 120);
+}
+
+// ==================== Audio ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
+
+function playKey(type) {
+  try {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.08);
+    } else {
+      // incorrect — short buzz
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.12);
+    }
+  } catch (_) {}
+}
+
+// ==================== Particles ====================
+function spawnParticles(x, y, type, count = 8) {
+  const colors = type === 'correct'
+    ? ['#00e676', '#69f0ae', '#b9f6ca', '#76ff03']
+    : ['#ff5252', '#ff1744', '#d50000', '#ff6e40'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const dist = 30 + Math.random() * 40;
+    p.style.cssText = `
+      left: ${x}px; top: ${y}px;
+      width: ${3 + Math.random() * 4}px; height: ${3 + Math.random() * 4}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      --dx: ${Math.cos(angle) * dist}px; --dy: ${Math.sin(angle) * dist}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+  }
+}
+
+function spawnHit(x, y, type) {
+  const el = document.createElement('div');
+  el.className = 'char-hit';
+  el.style.cssText = `left:${x}px;top:${y}px;background:${type === 'correct' ? 'var(--correct)' : 'var(--incorrect)'}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 450);
+}
+
+function spawnErrorRipple(x, y) {
+  const el = document.createElement('div');
+  el.className = 'error-ripple';
+  el.style.cssText = `left:${x-16}px;top:${y-16}px;width:32px;height:32px;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 500);
+}
+
+// ==================== Combo popup ====================
+function showComboPopup(n) {
+  if (n < 5) return;
+  const el = document.createElement('div');
+  el.className = 'combo-popup';
+  el.textContent = `${n}x 连击!`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+
+// ==================== Text rendering ====================
+function renderText() {
+  const container = document.getElementById('textChars');
+  container.innerHTML = '';
+  state.chars = state.text.split('').map((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'char';
+    span.textContent = ch === ' ' ? ' ' : ch;
+    if (i === 0) span.classList.add('current');
+    container.appendChild(span);
+    return span;
+  });
+  progressFill.style.width = '0%';
+}
+
+// ==================== Position input at current char for IME ====================
+function updateInputPosition() {
+  const charEl = state.chars && state.chars[state.index];
+  if (charEl) {
+    const parentRect = display.getBoundingClientRect();
+    const rect = charEl.getBoundingClientRect();
+    input.style.left = (rect.left - parentRect.left) + 'px';
+    input.style.top = (rect.top - parentRect.top) + 'px';
+    input.style.width = '2px';
+    input.style.height = (rect.height) + 'px';
+    input.style.opacity = '0.01';
+  } else {
+    input.style.left = '2px';
+    input.style.top = '0px';
+  }
+}
+
+// ==================== Load text ====================
+// ==================== Helper: get texts for current language ====================
+function getTexts() {
+  return state.language === 'zh' ? TEXTS_ZH : TEXTS_EN;
+}
+
+function loadText() {
+  const texts = getTexts();
+  state.text = texts[Math.floor(Math.random() * texts.length)];
+  state.index = 0;
+  state.correct = 0;
+  state.incorrect = 0;
+  state.typed = 0;
+  state.combo = 0;
+  state.maxCombo = 0;
+  state.isRunning = false;
+  state.isFinished = false;
+  state.elapsed = 0;
+  state.startTime = 0;
+  state.timerRemaining = state.timerMode;
+  renderText();
+  updateStats();
+  input.value = '';
+  requestAnimationFrame(() => updateInputPosition());
+}
+
+// ==================== Stats update ====================
+function updateStats() {
+  const total = state.correct + state.incorrect;
+  const accuracy = total === 0 ? 100 : Math.round((state.correct / total) * 100);
+  const elapsed = state.isRunning ? (Date.now() - state.startTime) / 1000 : state.elapsed;
+  const minutes = elapsed / 60;
+  const wpm = minutes > 0 ? Math.round((state.correct / 5) / minutes) : 0;
+
+  wpmEl.textContent = wpm;
+  accEl.textContent = accuracy + '%';
+  charsEl.textContent = `${state.index}/${state.text.length}`;
+  comboEl.textContent = state.combo;
+  timerEl.textContent = Math.ceil(state.timerRemaining);
+
+  const pct = state.text.length === 0 ? 0 : (state.index / state.text.length) * 100;
+  progressFill.style.width = Math.min(pct, 100) + '%';
+}
+
+function updateWpmOnly() {
+  const elapsed = state.isRunning ? (Date.now() - state.startTime) / 1000 : state.elapsed;
+  const minutes = elapsed / 60;
+  const wpm = minutes > 0 ? Math.round((state.correct / 5) / minutes) : 0;
+  wpmEl.textContent = wpm;
+}
+
+// ==================== WPM animation loop ====================
+function startWpmLoop() {
+  if (animFrame) return;
+  function tick() {
+    updateWpmOnly();
+    if (state.isRunning) {
+      animFrame = requestAnimationFrame(tick);
+    } else {
+      animFrame = null;
+    }
+  }
+  animFrame = requestAnimationFrame(tick);
+}
+
+// ==================== Timer ====================
+function startTimer() {
+  if (timerInterval) return;
+  state.timerRemaining = state.timerMode;
+  timerInterval = setInterval(() => {
+    if (!state.isRunning) return;
+    state.timerRemaining -= 0.1;
+    timerEl.textContent = Math.ceil(state.timerRemaining);
+    if (state.timerRemaining <= 0) {
+      state.timerRemaining = 0;
+      finish();
+    }
+  }, 100);
+}
+
+// ==================== Finish ====================
+function finish() {
+  if (state.isFinished) return;
+  state.isFinished = true;
+  state.isRunning = false;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+
+  state.elapsed = (Date.now() - state.startTime) / 1000;
+  const total = state.correct + state.incorrect;
+  const accuracy = total === 0 ? 0 : Math.round((state.correct / total) * 100);
+  const minutes = state.elapsed / 60;
+  const wpm = minutes > 0 ? Math.round((state.correct / 5) / minutes) : 0;
+
+  // Grade
+  let grade, title, subtitle;
+  if (wpm >= 80 && accuracy >= 95) { grade = 'S'; title = '太棒了！'; subtitle = '你是打字大师！'; }
+  else if (wpm >= 60 && accuracy >= 90) { grade = 'A'; title = '优秀！'; subtitle = '你的打字水平非常出色'; }
+  else if (wpm >= 45 && accuracy >= 85) { grade = 'B'; title = '不错！'; subtitle = '继续加油，还有提升空间'; }
+  else if (wpm >= 30 && accuracy >= 75) { grade = 'C'; title = '还可以'; subtitle = '多练习会越来越好'; }
+  else { grade = 'D'; title = '需要更多练习'; subtitle = '坚持就是胜利！'; }
+
+  $('resultGrade').textContent = grade;
+  $('resultWpm').textContent = wpm;
+  $('resultAccuracy').textContent = accuracy + '%';
+  $('resultCorrect').textContent = `${state.correct} / ${state.incorrect}`;
+  $('resultCombo').textContent = state.maxCombo;
+  $('resultTime').textContent = state.elapsed < 60
+    ? `${state.elapsed.toFixed(1)}s`
+    : `${Math.floor(state.elapsed / 60)}m${Math.round(state.elapsed % 60)}s`;
+
+  resultOverlay.classList.add('show');
+  input.blur();
+}
+
+// ==================== Track IME state ====================
+let isComposing = false;
+
+// ==================== Core character processing ====================
+function processChar(typed) {
+  // Start timer on first key
+  if (!state.isRunning) {
+    state.isRunning = true;
+    state.startTime = Date.now();
+    startWpmLoop();
+    startTimer();
+    cursorGlow.style.opacity = '1';
+  }
+
+  if (state.index >= state.text.length) return;
+
+  const expected = state.text[state.index];
+  const isCorrect = typed === expected;
+
+  // Get position for effects
+  const charEl = state.chars[state.index];
+  const rect = charEl ? charEl.getBoundingClientRect() : null;
+  const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+
+  playKey(isCorrect ? 'correct' : 'incorrect');
+  keyFlash(typed, isCorrect ? 'correct' : 'incorrect');
+
+  if (isCorrect) {
+    state.correct++;
+    state.combo++;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    showComboPopup(state.combo);
+
+    if (charEl) {
+      charEl.classList.add('correct');
+      charEl.classList.remove('current');
+    }
+    spawnParticles(cx, cy, 'correct', 6);
+    spawnHit(cx, cy, 'correct');
+
+    cursorGlow.style.background = 'radial-gradient(circle, var(--correct-glow) 0%, transparent 70%)';
+    setTimeout(() => {
+      cursorGlow.style.background = 'radial-gradient(circle, var(--primary-glow) 0%, transparent 70%)';
+    }, 150);
+  } else {
+    state.incorrect++;
+    state.combo = 0;
+
+    if (charEl) {
+      charEl.classList.add('incorrect');
+    }
+    spawnParticles(cx, cy, 'incorrect', 10);
+    spawnHit(cx, cy, 'incorrect');
+    spawnErrorRipple(cx, cy);
+
+    display.closest('.text-card').classList.add('shake');
+    setTimeout(() => display.closest('.text-card').classList.remove('shake'), 120);
+
+    cursorGlow.style.background = 'radial-gradient(circle, var(--incorrect-glow) 0%, transparent 70%)';
+    setTimeout(() => {
+      cursorGlow.style.background = 'radial-gradient(circle, var(--primary-glow) 0%, transparent 70%)';
+    }, 200);
+  }
+
+  // Advance if correct
+  if (isCorrect) {
+    state.index++;
+    if (state.index < state.text.length) {
+      state.chars[state.index].classList.add('current');
+    }
+  }
+
+  state.typed++;
+  updateStats();
+  updateInputPosition();
+
+  // Extend text when running out (timer mode)
+  if (state.index >= state.text.length && state.isRunning) {
+    const texts = getTexts();
+    const newText = texts[Math.floor(Math.random() * texts.length)];
+    state.text += (state.language === 'zh' ? '' : ' ') + newText;
+    renderText();
+    for (let i = 0; i < state.index; i++) {
+      state.chars[i].classList.add('correct');
+    }
+    if (state.index < state.chars.length) {
+      state.chars[state.index].classList.add('current');
+    }
+    updateInputPosition();
+  }
+}
+
+// ==================== Handle key (direct input) ====================
+function handleKeyDown(e) {
+  if (state.isFinished) return;
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    input.focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    resetSession();
+    return;
+  }
+
+  // Skip during IME composition
+  if (e.isComposing || e.key === 'Process') return;
+
+  if (e.target !== input && e.key.length === 1) {
+    input.focus();
+  }
+
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+
+  processChar(e.key);
+}
+
+// ==================== IME input (Chinese) ====================
+const compBar = document.getElementById('compositionBar');
+const compBarText = compBar.querySelector('span');
+
+input.addEventListener('compositionstart', () => {
+  isComposing = true;
+  compBarText.textContent = '';
+  compBar.classList.add('active');
+  // Reposition input for IME
+  updateInputPosition();
+});
+
+input.addEventListener('compositionupdate', (e) => {
+  if (e.data) {
+    compBarText.textContent = e.data;
+  }
+});
+
+input.addEventListener('compositionend', (e) => {
+  isComposing = false;
+  compBar.classList.remove('active');
+  // e.data contains the final composed character(s)
+  const data = e.data || '';
+  if (data) {
+    for (const ch of data) processChar(ch);
+  }
+  input.value = ''; // clear for next input
+  compBarText.textContent = '';
+});
+
+// ==================== Reset ====================
+function resetSession() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  isComposing = false;
+  compBar.classList.remove('active');
+  compBarText.textContent = '';
+  resultOverlay.classList.remove('show');
+  cursorGlow.style.opacity = '0';
+  loadText();
+  input.focus();
+  requestAnimationFrame(() => updateInputPosition());
+}
+
+// ==================== Init ====================
+document.addEventListener('keydown', handleKeyDown);
+document.addEventListener('mousemove', e => {
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+});
+input.addEventListener('focus', () => { cursorGlow.style.opacity = '1'; });
+input.addEventListener('blur', () => { if (!state.isFinished) cursorGlow.style.opacity = '0.3'; });
+
+$('resetBtn').addEventListener('click', resetSession);
+$('resultRetryBtn').addEventListener('click', resetSession);
+$('resultNewBtn').addEventListener('click', () => {
+  resultOverlay.classList.remove('show');
+  loadText();
+  input.focus();
+});
+
+// Mode tabs (only tabs with data-mode)
+document.querySelectorAll('.mode-tab[data-mode]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab[data-mode]').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.timerMode = parseInt(tab.dataset.mode.replace('time', ''));
+    resetSession();
+  });
+});
+
+// Language tabs
+document.querySelectorAll('#langTabs .mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#langTabs .mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.language = tab.dataset.lang;
+    resetSession();
+  });
+});
+
+// Cursor glow follows text card
+display.closest('.text-card').addEventListener('mouseenter', () => {
+  if (state.isFinished) return;
+  cursorGlow.style.opacity = state.isRunning ? '1' : '0.3';
+});
+display.closest('.text-card').addEventListener('mouseleave', () => {
+  if (!state.isRunning) cursorGlow.style.opacity = '0';
+});
+
+loadText();
+setTimeout(() => input.focus(), 100);
+</script>
+</body>
+</html>
